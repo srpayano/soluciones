@@ -1,0 +1,94 @@
+{
+  "botEnabled": true,
+  "globalBot": {
+    "enabled": true,
+    "greeting": "Hola, bienvenido a WS-CRM. ¿En qué puedo ayudarle?\n\n1. Consulta de deuda\n2. Hablar con un agente\n3. Información general",
+    "fallbackMessage": "Gracias por su mensaje. Un agente se pondrá en contacto pronto.",
+    "outsideHoursMessage": "Nuestro horario de atención es de lunes a viernes de 8:00 a 18:00. Un agente le atenderá pronto.",
+    "workingHours": {
+      "start": "08:00",
+      "end": "20:00",
+      "timezone": "America/Guayaquil",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    }
+  },
+  "campaigns": {
+    "localization": {
+      "enabled": true,
+      "autoAssignment": true
+    },
+    "reminders": {
+      "enabled": true,
+      "autoAssignment": false
+    }
+  },
+  "antiBan": {
+    "enabled": true,
+    "limits": {
+      "maxMessagesPerHour": 40,
+      "maxMessagesPerDay": 200,
+      "maxMessagesPerNumber": 3,
+      "minIntervalSeconds": 45,
+      "maxIntervalSeconds": 120,
+      "templateRotationEnabled": true,
+      "maxSameTemplatePerHour": 10
+    },
+    "monitoring": {
+      "blockRateThresholdPercent": 2,
+      "pauseThresholdPercent": 5,
+      "pauseOnHighBlockRate": true
+    }
+  },
+  "templates": {
+    "greeting": "Hola, estamos intentando contactar a *{nombre}*. ¿Eres tú?",
+    "reminder": "Estimado {nombre}, le recordamos que tiene un saldo pendiente de *{deuda}* con {empresa}.",
+    "located": "Gracias por confirmar. Un agente se pondrá en contacto pronto.",
+    "reminderHTML": "<p>Estimado/a <strong>{nombre}</strong>,</p><p>Le recordamos su saldo de <strong>{deuda}</strong>.</p>"
+  },
+  "roles": {
+    "admin": {
+      "label": "Administrador",
+      "permissions": [
+        "all"
+      ]
+    },
+    "supervisor": {
+      "label": "Supervisor",
+      "permissions": [
+        "manage_campaigns",
+        "toggle_campaigns",
+        "view_reports"
+      ]
+    },
+    "agent": {
+      "label": "Agente",
+      "permissions": [
+        "operate_campaigns",
+        "send_from_inbox"
+      ]
+    }
+  },
+  "security": {
+    "rateLimitLogin": {
+      "windowMs": 900000,
+      "max": 5
+    },
+    "rateLimitApi": {
+      "windowMs": 60000,
+      "max": 100
+    },
+    "sessionTimeout": 3600000,
+    "maxUploadSize": "10mb",
+    "allowedOrigins": [
+      "http://localhost:3000"
+    ]
+  },
+  "updatedAt": "2026-04-29T20:46:53.315Z"
+}

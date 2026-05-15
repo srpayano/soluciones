@@ -1,0 +1,381 @@
+<%- include('partials/header') %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 style="color: var(--sol-night); font-weight: 700;"><i class="fas fa-paper-plane me-2"></i>Campañas</h2>
+        <p class="text-muted mb-0">Envío masivo de mensajes WhatsApp via Evolution API</p>
+    </div>
+    <div class="d-flex gap-2">
+        <button class="btn btn-sol-outline btn-sm" data-bs-toggle="modal" data-bs-target="#csvLibraryModal">
+            <i class="fas fa-database me-1"></i>Biblioteca CSV
+        </button>
+        <button class="btn btn-sol btn-sm" data-bs-toggle="modal" data-bs-target="#createCampaignModal">
+            <i class="fas fa-plus me-1"></i>Nueva Campaña
+        </button>
+    </div>
+</div>
+
+<!-- Campaigns Table -->
+<div class="sol-card">
+    <div class="card-header"><i class="fas fa-list me-2"></i>Campañas</div>
+    <div class="card-body">
+        <div id="campaignsTable">
+            <div class="text-center py-4"><div class="spinner-border spinner-border-sm" style="color:var(--sol-night);"></div><span class="ms-2 text-muted">Cargando...</span></div>
+        </div>
+    </div>
+</div>
+
+<!-- CSV Library Modal -->
+<div class="modal fade" id="csvLibraryModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content" style="border-radius:var(--sol-radius);">
+            <div class="modal-header" style="background:var(--sol-night); color:#fff;">
+                <h5 class="modal-title"><i class="fas fa-database me-2"></i>Biblioteca CSV - Campañas</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <form id="uploadCsvForm" enctype="multipart/form-data" class="d-flex gap-2 align-items-end">
+                        <div class="flex-grow-1">
+                            <label class="form-label">Subir CSV nuevo</label>
+                            <input type="file" name="csvFile" class="form-control form-control-sm" accept=".csv" required>
+                            <small class="text-muted">Máximo 100 números. Columnas: nombre, telefono, deuda, motivo</small>
+                        </div>
+                        <button type="submit" class="btn btn-sol btn-sm"><i class="fas fa-upload me-1"></i>Subir</button>
+                    </form>
+                </div>
+                <hr>
+                <div id="csvListContainer">
+                    <p class="text-center text-muted py-3">Cargando...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CSV Preview Modal -->
+<div class="modal fade" id="csvPreviewModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content" style="border-radius:var(--sol-radius);">
+            <div class="modal-header" style="background:var(--sol-night); color:#fff;">
+                <h5 class="modal-title"><i class="fas fa-eye me-2"></i>Vista previa del CSV</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <h6 id="csvPreviewTitle"></h6>
+                <p class="text-muted" id="csvPreviewInfo"></p>
+                <div class="table-responsive" id="csvPreviewTable"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create Campaign Modal -->
+<div class="modal fade" id="createCampaignModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content" style="border-radius:var(--sol-radius);">
+            <div class="modal-header" style="background:var(--sol-night); color:#fff;">
+                <h5 class="modal-title"><i class="fas fa-plus me-2"></i>Nueva Campaña</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="createCampaignForm" enctype="multipart/form-data">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Nombre de Campaña *</label>
+                        <input type="text" name="campaignName" class="form-control" required placeholder="Campaña Mayo 2026">
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Empresa *</label>
+                            <select name="empresaId" id="campEmpresaSelect" class="form-select" required>
+                                <option value="">Selecciona empresa</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Instancia *</label>
+                            <select name="instanciaId" id="campInstanciaSelect" class="form-select" required>
+                                <option value="">Selecciona instancia</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Fuente de contactos *</label>
+                        <div class="btn-group w-100 mb-2" role="group">
+                            <input type="radio" class="btn-check" name="contactSource" id="sourceCsv" value="csv" autocomplete="off" checked>
+                            <label class="btn btn-sol-outline btn-sm" for="sourceCsv"><i class="fas fa-file-csv me-1"></i>CSV</label>
+                            <input type="radio" class="btn-check" name="contactSource" id="sourceChatwoot" value="chatwoot" autocomplete="off">
+                            <label class="btn btn-sol-outline btn-sm" for="sourceChatwoot"><i class="fab fa-whatsapp me-1"></i>Chatwoot Label</label>
+                        </div>
+                    </div>
+                    <!-- CSV source -->
+                    <div id="csvSourceDiv">
+                        <div class="mb-3">
+                            <label class="form-label">CSV de Contactos</label>
+                            <select name="csvId" id="campCsvSelect" class="form-select">
+                                <option value="">Selecciona CSV de la biblioteca</option>
+                            </select>
+                            <small class="text-muted">Sube CSVs nuevos desde "Biblioteca CSV"</small>
+                        </div>
+                        <div id="campCsvPreview" class="mb-3" style="display:none;">
+                            <label class="form-label">Vista previa</label>
+                            <div class="table-responsive" id="campCsvPreviewTable" style="max-height:200px;overflow-y:auto;"></div>
+                        </div>
+                    </div>
+                    <!-- Chatwoot source -->
+                    <div id="chatwootSourceDiv" style="display:none;">
+                        <div class="mb-3">
+                            <label class="form-label">Label de Chatwoot</label>
+                            <select name="chatwootLabel" id="campChatwootLabelSelect" class="form-select">
+                                <option value="">Cargando labels...</option>
+                            </select>
+                        </div>
+                        <div id="campChatwootPreview" class="mb-3" style="display:none;">
+                            <label class="form-label">Contactos con este label</label>
+                            <div class="table-responsive" id="campChatwootPreviewTable" style="max-height:200px;overflow-y:auto;"></div>
+                            <small class="text-muted" id="campChatwootCount"></small>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Plantilla</label>
+                        <select id="campPlantillaSelect" class="form-select">
+                            <option value="">Escribir mensaje manualmente</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Mensaje</label>
+                        <textarea name="template" class="form-control" rows="4" placeholder="Hola {nombre}, le contactamos sobre su deuda de {deuda} por concepto de {motivo}."></textarea>
+                        <small class="text-muted">Variables: {nombre}, {telefono}, {deuda}, {motivo}</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-sol"><i class="fas fa-paper-plane me-1"></i>Crear Campaña</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+var allEmpresas = [];
+
+document.addEventListener('DOMContentLoaded', function() {
+    loadCampaigns();
+    loadEmpresas();
+    loadCsvOptions();
+    loadCampPlantillas();
+    loadChatwootLabels();
+});
+
+function loadEmpresas() {
+    fetch('/dashboard/empresas/api/list').then(function(r){return r.json();}).then(function(data){
+        if(!data.success) return;
+        allEmpresas = data.empresas || [];
+        var sel = document.getElementById('campEmpresaSelect');
+        sel.innerHTML = '<option value="">Selecciona empresa</option>';
+        allEmpresas.forEach(function(e){
+            var opt = document.createElement('option');
+            opt.value = e.id; opt.textContent = e.nombre;
+            sel.appendChild(opt);
+        });
+    }).catch(function(){});
+}
+
+document.getElementById('campEmpresaSelect').addEventListener('change', function(){
+    var empresaId = this.value;
+    var sel = document.getElementById('campInstanciaSelect');
+    sel.innerHTML = '<option value="">Cargando...</option>';
+    if(!empresaId) { sel.innerHTML = '<option value="">Selecciona instancia</option>'; return; }
+    fetch('/dashboard/empresas/api/instancias/' + empresaId).then(function(r){return r.json();}).then(function(data){
+        var insts = data.instancias || [];
+        sel.innerHTML = '<option value="">Selecciona instancia</option>';
+        insts.forEach(function(i){
+            var opt = document.createElement('option');
+            opt.value = i.id; opt.textContent = i.nombre + (i.phoneNumber ? ' (' + i.phoneNumber + ')' : '');
+            sel.appendChild(opt);
+        });
+    }).catch(function(){ sel.innerHTML = '<option value="">Error</option>'; });
+});
+
+function loadCsvOptions() {
+    fetch('/dashboard/csv/campaign/list').then(function(r){return r.json();}).then(function(data){
+        if(!data.success) return;
+        var sel = document.getElementById('campCsvSelect');
+        sel.innerHTML = '<option value="">Selecciona CSV de la biblioteca</option>';
+        (data.csvs || []).forEach(function(c){
+            var opt = document.createElement('option');
+            opt.value = c.id; opt.textContent = c.nombre + ' (' + c.totalRows + ' contactos)';
+            sel.appendChild(opt);
+        });
+    }).catch(function(){});
+}
+
+document.getElementById('campCsvSelect').addEventListener('change', function(){
+    var csvId = this.value;
+    var previewDiv = document.getElementById('campCsvPreview');
+    var previewTable = document.getElementById('campCsvPreviewTable');
+    if(!csvId) { previewDiv.style.display = 'none'; return; }
+    previewDiv.style.display = 'block';
+    previewTable.innerHTML = '<div class="text-center"><div class="spinner-border spinner-border-sm"></div></div>';
+    fetch('/dashboard/csv/campaign/data/' + csvId).then(function(r){return r.json();}).then(function(data){
+        if(!data.success) { previewTable.innerHTML = '<p class="text-danger">Error</p>'; return; }
+        renderCsvPreview(data.data, previewTable);
+    }).catch(function(){ previewTable.innerHTML = '<p class="text-danger">Error</p>'; });
+});
+
+function renderCsvPreview(rows, container) {
+    if(!rows || rows.length === 0) { container.innerHTML = '<p class="text-muted">Sin datos</p>'; return; }
+    var html = '<table class="table table-sm sol-table mb-0"><thead><tr><th>Nombre</th><th>Teléfono</th><th>Deuda</th><th>Motivo</th></tr></thead><tbody>';
+    rows.forEach(function(r){
+        html += '<tr><td>' + (r.nombre||'-') + '</td><td>' + (r.telefono||'-') + '</td><td>' + (r.deuda||'-') + '</td><td>' + (r.motivo||'-') + '</td></tr>';
+    });
+    html += '</tbody></table>';
+    container.innerHTML = html;
+}
+
+function loadCampaigns() {
+    fetch('/api/metrics').then(function(r){return r.json();}).then(function(data){
+        // For now just show campaigns from the API
+    }).catch(function(){});
+    document.getElementById('campaignsTable').innerHTML = '<p class="text-center text-muted py-4">Campañas aparecerán aquí al crearlas</p>';
+}
+
+// Upload CSV form
+document.getElementById('uploadCsvForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var fd = new FormData(this);
+    fetch('/dashboard/csv/campaign/upload', { method: 'POST', body: fd })
+    .then(function(r){return r.json();}).then(function(res){
+        if(res.success) {
+            alert('CSV subido: ' + res.csv.totalRows + ' contactos');
+            document.getElementById('uploadCsvForm').reset();
+            loadCsvLibrary();
+            loadCsvOptions();
+        } else alert('Error: ' + res.error);
+    }).catch(function(e){ alert('Error: ' + e.message); });
+});
+
+function loadCsvLibrary() {
+    fetch('/dashboard/csv/campaign/list').then(function(r){return r.json();}).then(function(data){
+        if(!data.success) return;
+        var csvs = data.csvs || [];
+        var container = document.getElementById('csvListContainer');
+        if(csvs.length === 0) { container.innerHTML = '<p class="text-center text-muted py-3">No hay CSVs. Sube uno nuevo arriba.</p>'; return; }
+        var html = '<div class="table-responsive"><table class="table sol-table align-middle mb-0"><thead><tr><th>Nombre</th><th>Contactos</th><th>Subido</th><th>Acciones</th></tr></thead><tbody>';
+        csvs.forEach(function(c){
+            html += '<tr><td><strong>' + c.nombre + '</strong></td><td>' + c.totalRows + '</td><td><small>' + new Date(c.createdAt).toLocaleString() + '</small></td>' +
+                '<td><button class="btn btn-sm btn-sol-outline me-1" onclick="previewCsv(\'' + c.id + '\',\'' + c.nombre + '\',' + c.totalRows + ')"><i class="fas fa-eye"></i></button>' +
+                '<button class="btn btn-sm btn-sol-danger" onclick="deleteCsv(\'' + c.id + '\')"><i class="fas fa-trash"></i></button></td></tr>';
+        });
+        html += '</tbody></table></div>';
+        container.innerHTML = html;
+    }).catch(function(){});
+}
+
+// Load CSV library when modal opens
+document.getElementById('csvLibraryModal').addEventListener('show.bs.modal', loadCsvLibrary);
+
+function previewCsv(id, nombre, total) {
+    fetch('/dashboard/csv/campaign/data/' + id).then(function(r){return r.json();}).then(function(data){
+        if(!data.success) return;
+        document.getElementById('csvPreviewTitle').textContent = nombre;
+        document.getElementById('csvPreviewInfo').textContent = total + ' contactos';
+        renderCsvPreview(data.data, document.getElementById('csvPreviewTable'));
+        new bootstrap.Modal(document.getElementById('csvPreviewModal')).show();
+    }).catch(function(){});
+}
+
+function deleteCsv(id) {
+    if(!confirm('Eliminar CSV?')) return;
+    fetch('/dashboard/csv/campaign/' + id, {method:'DELETE'}).then(function(r){return r.json();}).then(function(d){
+        if(d.success) loadCsvLibrary(); else alert('Error: '+d.error);
+    });
+}
+
+// Create campaign form
+document.getElementById('createCampaignForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var fd = new FormData(this); var data = {}; fd.forEach(function(v,k){data[k]=v;});
+    fetch('/dashboard/campanas/upload', {
+        method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(data)
+    }).then(function(r){
+        if(r.redirected) window.location.href = r.url;
+        return r.json();
+    }).then(function(res){
+        if(res && !res.success) alert('Error: ' + res.error);
+    }).catch(function(e){ alert('Error: ' + e.message); });
+});
+
+// Plantilla selector for campaigns
+function loadCampPlantillas() {
+    fetch('/dashboard/plantillas/api/filter?tipo=campaign').then(function(r){return r.json();}).then(function(data){
+        if(!data.success) return;
+        var sel = document.getElementById('campPlantillaSelect');
+        sel.innerHTML = '<option value="">Escribir mensaje manualmente</option>';
+        (data.plantillas || []).forEach(function(p){
+            var opt = document.createElement('option');
+            opt.value = p.id; opt.textContent = p.nombre + (p.empresaName ? ' ('+p.empresaName+')' : '');
+            sel.appendChild(opt);
+        });
+    }).catch(function(){});
+}
+
+document.getElementById('campPlantillaSelect').addEventListener('change', function(){
+    var id = this.value;
+    if(!id) return;
+    fetch('/dashboard/plantillas/api/'+id).then(function(r){return r.json();}).then(function(data){
+        if(data.success && data.plantilla) {
+            document.querySelector('textarea[name="template"]').value = data.plantilla.mensaje;
+        }
+    }).catch(function(){});
+});
+
+// Toggle CSV / Chatwoot source
+document.querySelectorAll('input[name="contactSource"]').forEach(function(radio){
+    radio.addEventListener('change', function(){
+        var val = this.value;
+        document.getElementById('csvSourceDiv').style.display = val === 'csv' ? 'block' : 'none';
+        document.getElementById('chatwootSourceDiv').style.display = val === 'chatwoot' ? 'block' : 'none';
+    });
+});
+
+function loadChatwootLabels() {
+    fetch('/dashboard/chatwoot/labels').then(function(r){return r.json();}).then(function(data){
+        var sel = document.getElementById('campChatwootLabelSelect');
+        if(!data.success) { sel.innerHTML = '<option value="">Chatwoot no configurado</option>'; return; }
+        var labels = data.labels || [];
+        sel.innerHTML = '<option value="">Selecciona un label</option>';
+        labels.forEach(function(l){
+            var name = typeof l === 'string' ? l : (l.title || l.name || l);
+            var opt = document.createElement('option');
+            opt.value = name; opt.textContent = name;
+            sel.appendChild(opt);
+        });
+    }).catch(function(){
+        document.getElementById('campChatwootLabelSelect').innerHTML = '<option value="">Chatwoot no configurado</option>';
+    });
+}
+
+document.getElementById('campChatwootLabelSelect').addEventListener('change', function(){
+    var label = this.value;
+    var previewDiv = document.getElementById('campChatwootPreview');
+    var previewTable = document.getElementById('campChatwootPreviewTable');
+    var countEl = document.getElementById('campChatwootCount');
+    if(!label) { previewDiv.style.display = 'none'; return; }
+    previewDiv.style.display = 'block';
+    previewTable.innerHTML = '<div class="text-center"><div class="spinner-border spinner-border-sm"></div></div>';
+    fetch('/dashboard/chatwoot/contacts/' + encodeURIComponent(label)).then(function(r){return r.json();}).then(function(data){
+        if(!data.success) { previewTable.innerHTML = '<p class="text-danger">Error: '+data.error+'</p>'; return; }
+        var contacts = data.contacts || [];
+        countEl.textContent = contacts.length + ' contactos encontrados';
+        if(contacts.length === 0) { previewTable.innerHTML = '<p class="text-muted">Sin contactos</p>'; return; }
+        var html = '<table class="table table-sm sol-table mb-0"><thead><tr><th>Nombre</th><th>Teléfono</th></tr></thead><tbody>';
+        contacts.forEach(function(c){ html += '<tr><td>'+(c.nombre||'-')+'</td><td>'+(c.telefono||'-')+'</td></tr>'; });
+        html += '</tbody></table>';
+        previewTable.innerHTML = html;
+    }).catch(function(){ previewTable.innerHTML = '<p class="text-danger">Error</p>'; });
+});
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<%- include('partials/footer') %>

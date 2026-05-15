@@ -1,0 +1,40 @@
+<%- include('partials/header') %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 style="color: var(--sol-night); font-weight: 700;"><i class="fas fa-chart-bar me-2"></i>Reportes</h2>
+        <p class="text-muted mb-0">Análisis y reportes de gestión</p>
+    </div>
+</div>
+
+<div class="sol-card">
+    <div class="card-header">
+        <i class="fas fa-table me-2"></i>Reportes Disponibles
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table sol-table align-middle mb-0">
+                <thead><tr><th>Reporte</th><th>Descripción</th><th>Acción</th></tr></thead>
+                <tbody>
+                    <tr>
+                        <td><i class="fas fa-file-csv me-2 text-success"></i>Localizados</td>
+                        <td>Lista de deudores localizados con éxito</td>
+                        <td><a href="/dashboard/reports/localizados" class="btn btn-sm btn-sol-outline"><i class="fas fa-download me-1"></i>Exportar</a></td>
+                    </tr>
+                    <tr>
+                        <td><i class="fas fa-file-csv me-2 text-danger"></i>Fallidos</td>
+                        <td>Deudores no localizados o con errores</td>
+                        <td><a href="/dashboard/reports/fallidos" class="btn btn-sm btn-sol-outline"><i class="fas fa-download me-1"></i>Exportar</a></td>
+                    </tr>
+                    <tr>
+                        <td><i class="fas fa-file-csv me-2 text-primary"></i>General</td>
+                        <td>Todas las campañas y resultados</td>
+                        <td><a href="/dashboard/reports/general" class="btn btn-sm btn-sol-outline"><i class="fas fa-download me-1"></i>Exportar</a></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<%- include('partials/footer') %>

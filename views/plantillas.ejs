@@ -1,0 +1,287 @@
+<%- include('partials/header') %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 style="color: var(--sol-night); font-weight: 700;"><i class="fas fa-file-alt me-2"></i>Plantillas</h2>
+        <p class="text-muted mb-0">Crea y gestiona plantillas de mensajes para campañas y recordatorios</p>
+    </div>
+    <% if (user.role === 'admin' || user.role === 'supervisor') { %>
+    <button class="btn btn-sol btn-sm" data-bs-toggle="modal" data-bs-target="#createPlantillaModal">
+        <i class="fas fa-plus me-1"></i>Nueva Plantilla
+    </button>
+    <% } %>
+</div>
+
+<!-- Filters -->
+<div class="row mb-4">
+    <div class="col-md-4 mb-2">
+        <select id="filterEmpresa" class="form-select form-select-sm">
+            <option value="">Todas las empresas</option>
+            <% empresas.forEach(function(e) { %>
+            <option value="<%= e.id %>"><%= e.nombre %></option>
+            <% }); %>
+        </select>
+    </div>
+    <div class="col-md-4 mb-2">
+        <select id="filterTipo" class="form-select form-select-sm">
+            <option value="">Todos los tipos</option>
+            <option value="campaign">Campaña</option>
+            <option value="reminder">Recordatorio</option>
+            <option value="ambos">Ambos</option>
+        </select>
+    </div>
+    <div class="col-md-4 mb-2">
+        <select id="filterCliente" class="form-select form-select-sm">
+            <option value="">Todos los clientes</option>
+        </select>
+    </div>
+</div>
+
+<!-- Stats -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3"><div class="sol-card"><div class="card-body text-center">
+        <div class="metric-value" id="totalPlantillas">0</div><div class="metric-label">Total</div>
+    </div></div></div>
+    <div class="col-md-3 mb-3"><div class="sol-card"><div class="card-body text-center">
+        <div class="metric-value" style="color:#3b82f6;" id="totalCampaign">0</div><div class="metric-label">Campaña</div>
+    </div></div></div>
+    <div class="col-md-3 mb-3"><div class="sol-card"><div class="card-body text-center">
+        <div class="metric-value" style="color:#f59e0b;" id="totalReminder">0</div><div class="metric-label">Recordatorio</div>
+    </div></div></div>
+    <div class="col-md-3 mb-3"><div class="sol-card"><div class="card-body text-center">
+        <div class="metric-value" style="color:#22c55e;" id="totalAmbos">0</div><div class="metric-label">Ambos</div>
+    </div></div></div>
+</div>
+
+<!-- Table -->
+<div class="sol-card">
+    <div class="card-header"><i class="fas fa-list me-2"></i>Plantillas</div>
+    <div class="card-body">
+        <div id="plantillasTable">
+            <div class="text-center py-4"><div class="spinner-border spinner-border-sm" style="color:var(--sol-night);"></div><span class="ms-2 text-muted">Cargando...</span></div>
+        </div>
+    </div>
+</div>
+
+<!-- Create/Edit Modal -->
+<div class="modal fade" id="createPlantillaModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content" style="border-radius:var(--sol-radius);">
+            <div class="modal-header" style="background:var(--sol-night); color:#fff;">
+                <h5 class="modal-title" id="plantillaModalTitle"><i class="fas fa-file-alt me-2"></i>Nueva Plantilla</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="createPlantillaForm">
+                <input type="hidden" name="id" id="plantillaId">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Nombre *</label>
+                            <input type="text" name="nombre" class="form-control" required placeholder="Recordatorio de deuda vigente">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Tipo *</label>
+                            <select name="tipo" class="form-select" required>
+                                <option value="ambos">Ambos (campaña y recordatorio)</option>
+                                <option value="campaign">Solo Campaña</option>
+                                <option value="reminder">Solo Recordatorio</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Empresa</label>
+                            <select name="empresaId" id="plantillaEmpresaSelect" class="form-select">
+                                <option value="">Global (todas las empresas)</option>
+                                <% empresas.forEach(function(e) { %>
+                                <option value="<%= e.id %>"><%= e.nombre %></option>
+                                <% }); %>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Cliente / Clasificación</label>
+                            <input type="text" name="cliente" class="form-control" placeholder="general, premium, corporativo...">
+                            <small class="text-muted">Agrupa plantillas por tipo de cliente</small>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Asunto (referencia interna)</label>
+                        <input type="text" name="asunto" class="form-control" placeholder="Cobro de deuda vigente">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Mensaje *</label>
+                        <textarea name="mensaje" id="plantillaMensaje" class="form-control" rows="6" required placeholder="Hola {nombre}, le contactamos de nuestra empresa para informarle que tiene un saldo pendiente de {deuda} por concepto de {motivo}."></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Variables disponibles</label>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <span class="badge-sol badge-sol-blue" style="cursor:pointer;" onclick="insertVar('{nombre}')">{nombre}</span>
+                            <span class="badge-sol badge-sol-blue" style="cursor:pointer;" onclick="insertVar('{telefono}')">{telefono}</span>
+                            <span class="badge-sol badge-sol-blue" style="cursor:pointer;" onclick="insertVar('{deuda}')">{deuda}</span>
+                            <span class="badge-sol badge-sol-blue" style="cursor:pointer;" onclick="insertVar('{motivo}')">{motivo}</span>
+                        </div>
+                        <small class="text-muted">Haz clic en una variable para insertarla en el mensaje</small>
+                    </div>
+                    <div class="p-3" style="background:var(--sol-mist); border-radius:var(--sol-radius-sm);">
+                        <label class="form-label mb-1"><strong>Vista previa:</strong></label>
+                        <div id="mensajePreview" class="small" style="white-space:pre-wrap;">Escribe un mensaje...</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-sol"><i class="fas fa-save me-1"></i>Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+var allPlantillas = [];
+var isEditing = false;
+
+document.addEventListener('DOMContentLoaded', function() {
+    loadPlantillas();
+});
+
+function insertVar(v) {
+    var ta = document.getElementById('plantillaMensaje');
+    var start = ta.selectionStart;
+    var end = ta.selectionEnd;
+    ta.value = ta.value.substring(0, start) + v + ta.value.substring(end);
+    ta.focus();
+    ta.setSelectionRange(start + v.length, start + v.length);
+    updatePreview();
+}
+
+document.getElementById('plantillaMensaje').addEventListener('input', updatePreview);
+
+function updatePreview() {
+    var msg = document.getElementById('plantillaMensaje').value;
+    msg = msg.replace(/{nombre}/g, '<strong>Juan Pérez</strong>')
+             .replace(/{telefono}/g, '+593999999999')
+             .replace(/{deuda}/g, '$1,500.00')
+             .replace(/{motivo}/g, 'Deuda vigente');
+    document.getElementById('mensajePreview').innerHTML = msg || 'Escribe un mensaje...';
+}
+
+function loadPlantillas() {
+    fetch('/dashboard/plantillas/api/list').then(function(r){return r.json();}).then(function(data){
+        if(!data.success) throw new Error(data.error);
+        allPlantillas = data.plantillas || [];
+        renderPlantillas(allPlantillas);
+        // Update stats
+        document.getElementById('totalPlantillas').textContent = allPlantillas.length;
+        document.getElementById('totalCampaign').textContent = allPlantillas.filter(function(p){return p.tipo==='campaign';}).length;
+        document.getElementById('totalReminder').textContent = allPlantillas.filter(function(p){return p.tipo==='reminder';}).length;
+        document.getElementById('totalAmbos').textContent = allPlantillas.filter(function(p){return p.tipo==='ambos';}).length;
+        // Update client filter
+        var clients = [];
+        allPlantillas.forEach(function(p){ if(p.cliente && clients.indexOf(p.cliente)<0) clients.push(p.cliente); });
+        var sel = document.getElementById('filterCliente');
+        sel.innerHTML = '<option value="">Todos los clientes</option>';
+        clients.forEach(function(c){ var o=document.createElement('option'); o.value=c; o.textContent=c; sel.appendChild(o); });
+    }).catch(function(e){
+        document.getElementById('plantillasTable').innerHTML = '<div class="alert alert-danger">Error: '+e.message+'</div>';
+    });
+}
+
+function renderPlantillas(list) {
+    if(list.length === 0) {
+        document.getElementById('plantillasTable').innerHTML = '<p class="text-center text-muted py-4">No hay plantillas. Crea una nueva!</p>';
+        return;
+    }
+    var tc = {campaign:'badge-sol-blue',reminder:'badge-sol-orange',ambos:'badge-sol-green'};
+    var tl = {campaign:'Campaña',reminder:'Recordatorio',ambos:'Ambos'};
+    var rows = list.map(function(p){
+        var msgPreview = (p.mensaje||'').substring(0,80) + ((p.mensaje||'').length>80?'...':'');
+        return '<tr>' +
+            '<td><strong>'+p.nombre+'</strong><br><small class="text-muted">'+(p.asunto||'')+'</small></td>' +
+            '<td><span class="badge-sol '+(tc[p.tipo]||'')+'">'+(tl[p.tipo]||p.tipo)+'</span></td>' +
+            '<td>'+(p.empresaName||'<em>Global</em>')+'</td>' +
+            '<td><span class="badge-sol badge-sol-blue">'+(p.cliente||'general')+'</span></td>' +
+            '<td><small>'+msgPreview+'</small></td>' +
+            '<td>' +
+                '<button class="btn btn-sm btn-sol-outline me-1" onclick="viewPlantilla(\''+p.id+'\')"><i class="fas fa-eye"></i></button>' +
+                '<button class="btn btn-sm btn-sol-outline me-1" onclick="editPlantilla(\''+p.id+'\')"><i class="fas fa-edit"></i></button>' +
+                '<button class="btn btn-sm btn-sol-danger" onclick="deletePlantilla(\''+p.id+'\')"><i class="fas fa-trash"></i></button>' +
+            '</td></tr>';
+    }).join('');
+    document.getElementById('plantillasTable').innerHTML = '<div class="table-responsive"><table class="table sol-table align-middle mb-0"><thead><tr><th>Nombre</th><th>Tipo</th><th>Empresa</th><th>Cliente</th><th>Mensaje</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+
+// Filters
+document.getElementById('filterEmpresa').addEventListener('change', applyFilters);
+document.getElementById('filterTipo').addEventListener('change', applyFilters);
+document.getElementById('filterCliente').addEventListener('change', applyFilters);
+
+function applyFilters() {
+    var emp = document.getElementById('filterEmpresa').value;
+    var tipo = document.getElementById('filterTipo').value;
+    var cli = document.getElementById('filterCliente').value;
+    var filtered = allPlantillas.filter(function(p){
+        if(emp && p.empresaId !== emp) return false;
+        if(tipo && p.tipo !== tipo) return false;
+        if(cli && p.cliente !== cli) return false;
+        return true;
+    });
+    renderPlantillas(filtered);
+}
+
+function viewPlantilla(id) {
+    var p = allPlantillas.find(function(x){return x.id===id;});
+    if(!p) return;
+    var msg = (p.mensaje||'').replace(/{nombre}/g,'Juan Pérez').replace(/{telefono}/g,'+593999999999').replace(/{deuda}/g,'$1,500.00').replace(/{motivo}/g,'Deuda vigente');
+    alert('📝 '+p.nombre+'\n\n'+msg);
+}
+
+function editPlantilla(id) {
+    var p = allPlantillas.find(function(x){return x.id===id;});
+    if(!p) return;
+    isEditing = true;
+    document.getElementById('plantillaModalTitle').innerHTML = '<i class="fas fa-edit me-2"></i>Editar Plantilla';
+    document.getElementById('plantillaId').value = p.id;
+    document.querySelector('[name="nombre"]').value = p.nombre;
+    document.querySelector('[name="tipo"]').value = p.tipo;
+    document.getElementById('plantillaEmpresaSelect').value = p.empresaId || '';
+    document.querySelector('[name="cliente"]').value = p.cliente || '';
+    document.querySelector('[name="asunto"]').value = p.asunto || '';
+    document.getElementById('plantillaMensaje').value = p.mensaje;
+    updatePreview();
+    new bootstrap.Modal(document.getElementById('createPlantillaModal')).show();
+}
+
+function deletePlantilla(id) {
+    if(!confirm('Eliminar plantilla?')) return;
+    fetch('/dashboard/plantillas/api/'+id, {method:'DELETE'}).then(function(r){return r.json();}).then(function(d){
+        if(d.success) loadPlantillas(); else alert('Error: '+d.error);
+    });
+}
+
+// Reset form on modal close
+document.getElementById('createPlantillaModal').addEventListener('hidden.bs.modal', function(){
+    isEditing = false;
+    document.getElementById('plantillaModalTitle').innerHTML = '<i class="fas fa-file-alt me-2"></i>Nueva Plantilla';
+    document.getElementById('createPlantillaForm').reset();
+    document.getElementById('plantillaId').value = '';
+    document.getElementById('mensajePreview').innerHTML = 'Escribe un mensaje...';
+});
+
+document.getElementById('createPlantillaForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var fd = new FormData(this); var data = {}; fd.forEach(function(v,k){data[k]=v;});
+    var id = data.id; delete data.id;
+    var url = id ? '/dashboard/plantillas/api/'+id : '/dashboard/plantillas/api/create';
+    var method = id ? 'PUT' : 'POST';
+    fetch(url, {method:method, headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)})
+    .then(function(r){return r.json();}).then(function(res){
+        if(res.success) {
+            bootstrap.Modal.getInstance(document.getElementById('createPlantillaModal')).hide();
+            loadPlantillas();
+        } else alert('Error: '+res.error);
+    }).catch(function(e){ alert('Error: '+e.message); });
+});
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<%- include('partials/footer') %>

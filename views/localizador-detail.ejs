@@ -1,0 +1,146 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle de Campaña - Enterprise</title>
+    <!-- DataTables CSS -->
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
+    <style>
+        :root {
+            --primary: <%= empresaActual ? empresaActual.color : '#3b82f6' %>;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: var(--bg-color); color: var(--text-main); }
+        .navbar { background-color: var(--card-bg); border-bottom: 3px solid var(--primary); padding: 15px 30px; display: flex; justify-content: space-between; align-items:center; }
+        .navbar h1 { color: var(--primary); font-size: 20px; }
+        .container { max-width: 1400px; margin: 30px auto; padding: 0 20px; }
+        .btn { padding: 8px 16px; border-radius: 6px; border: none; background: var(--primary); color: white; cursor: pointer; font-weight: bold; text-decoration:none; }
+        .btn-success { background-color: #10b981; }
+        .btn-danger { background-color: #ef4444; }
+        
+        .header-card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 30px; border-left: 5px solid var(--primary); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;}
+        .campaign-info h2 { font-size: 24px; margin-bottom: 5px; }
+        .campaign-info p { color: #64748b; }
+        
+        .stats-row { display: flex; gap: 30px; }
+        .stat-item { text-align: center; }
+        .stat-value { font-size: 28px; font-weight: bold; color: var(--primary); }
+        .stat-label { font-size: 12px; text-transform: uppercase; color: #64748b; font-weight: bold; }
+        
+        .table-container { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        
+        .badge { padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+        .badge-pending { background: #f1f5f9; color: #64748b; }
+        .badge-located { background: #dcfce7; color: #16a34a; }
+        .badge-failed { background: #fee2e2; color: #ef4444; }
+        .badge-contacted { background: #fef3c7; color: #d97706; }
+
+        /* Custom DataTables Styling */
+        .dataTables_wrapper .dataTables_filter input { border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px 12px; margin-left: 10px; outline: none; }
+        .dataTables_wrapper .dataTables_filter input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1); }
+        table.dataTable.table-striped > tbody > tr > td { vertical-align: middle; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <h1>📊 Detalle de Campaña</h1>
+        <a href="/dashboard/localizador" class="btn">← Volver al Localizador</a>
+    </nav>
+
+    <div class="container">
+        <!-- Encabezado y KPIs -->
+        <div class="header-card">
+            <div class="campaign-info">
+                <h2><%= campaign.name %></h2>
+                <p>Subida el: <%= new Date(campaign.uploadDate).toLocaleString() %></p>
+                <div style="margin-top: 10px;">
+                    <span class="badge" style="background: var(--primary); color: white;">Empresa: <%= campaign.empresa.toUpperCase() %></span>
+                </div>
+            </div>
+            
+            <div class="stats-row">
+                <div class="stat-item">
+                    <div class="stat-value"><%= stats.total.toLocaleString() %></div>
+                    <div class="stat-label">Total Registros</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" style="color: #10b981;"><%= stats.located.toLocaleString() %></div>
+                    <div class="stat-label">Localizados</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" style="color: #f59e0b;"><%= stats.progress %>%</div>
+                    <div class="stat-label">Progreso</div>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+                <a href="/dashboard/localizador/<%= campaign.id %>/export" class="btn btn-success">📥 Localizados</a>
+                <a href="/dashboard/localizador/<%= campaign.id %>/export-not-located" class="btn" style="background: #f59e0b; color: white;">📤 No Localizados</a>
+                <a href="/dashboard/localizador/<%= campaign.id %>/export-all" class="btn" style="background: #6366f1; color: white;">📊 Exportar Todo</a>
+            </div>
+        </div>
+
+        <!-- Tabla Avanzada -->
+        <div class="table-container">
+            <table id="debtorsTable" class="table table-striped" style="width:100%">
+                <thead>
+                    <tr>
+                        <th>Cédula/ID</th>
+                        <th>Nombre</th>
+                        <th>Teléfono</th>
+                        <th>Deuda</th>
+                        <th>Estado Cuenta</th>
+                        <th>Status Bot</th>
+                        <th>Relación</th>
+                        <th>Último Contacto</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% campaign.records.forEach(r => { %>
+                        <tr>
+                            <td><strong><%= r.cedula || r.id %></strong></td>
+                            <td><%= r.nombre %></td>
+                            <td><a href="https://wa.me/<%= r.telefono.replace(/\D/g,'') %>" target="_blank" style="color: var(--primary); text-decoration: none;">☎️ <%= r.telefono %></a></td>
+                            <td style="font-weight: bold; color: #ef4444;">$<%= parseFloat(r.deuda).toLocaleString() %></td>
+                            <td><span style="font-size: 12px; text-transform: uppercase; color: #64748b;"><%= r.estado_deuda || 'VIGENTE' %></span></td>
+                            <td>
+                                <span class="badge badge-<%= r.status %>">
+                                    <%= r.status === 'pending' ? '⏳ PENDIENTE' : 
+                                        r.status === 'located' ? '✅ LOCALIZADO' : 
+                                        r.status === 'failed' ? '❌ FALLIDO' : 
+                                        '⚠️ CONTACTADO' %>
+                                </span>
+                            </td>
+                            <td><span style="font-size: 13px; color: #475569; font-weight: 500;"><%= r.relacion ? r.relacion.toUpperCase() : 'DESCONOCIDO' %></span></td>
+                            <td style="font-size: 12px; color: #94a3b8;"><%= r.lastContact ? new Date(r.lastContact).toLocaleString() : 'Nunca' %></td>
+                        </tr>
+                    <% }); %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- jQuery & DataTables JS -->
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    
+    <script>
+        $(document.ready(function() {
+            $('#debtorsTable').DataTable({
+                "language": {
+                    "url": "//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
+                },
+                "pageLength": 25,
+                "order": [[ 5, "asc" ]], // Ordenar por Status Bot
+                "responsive": true
+            });
+        });
+    </script>
+</body>
+</html>
+

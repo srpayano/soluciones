@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Bot GILC v5.0</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f5f5; }
+        
+        /* Navbar con logo de empresa */
+        .navbar {
+            background: linear-gradient(135deg, <%= empresaActual?.color || '#667eea' %> 0%, <%= empresaActual?.color ? adjustColor(empresaActual.color, -20) : '#764ba2' %> 100%);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .navbar-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .empresa-logo {
+            width: 40px;
+            height: 40px;
+            background: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .navbar h1 { font-size: 22px; }
+        .user-info { display: flex; gap: 20px; align-items: center; }
+        
+        /* Contenedor */
+        .container { max-width: 1400px; margin: 30px auto; padding: 0 20px; }
+        
+        /* Estadísticas */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .stat-card h3 { color: #667eea; font-size: 14px; margin-bottom: 10px; text-transform: uppercase; }
+        .stat-card .number { font-size: 32px; font-weight: bold; color: #333; }
+        
+        /* Control del Bot */
+        .bot-control {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+        .bot-control h2 { color: white; margin-bottom: 20px; }
+        .bot-status-container { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            background: rgba(255,255,255,0.1);
+            padding: 12px 20px;
+            border-radius: 10px;
+        }
+        .status-dot {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        .status-dot.active { background: #4ade80; box-shadow: 0 0 15px #4ade80; }
+        .status-dot.inactive { background: #f87171; box-shadow: 0 0 15px #f87171; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        
+        .btn-toggle {
+            padding: 14px 28px;
+            font-size: 16px;
+            font-weight: bold;
+            border: 3px solid white;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        .btn-toggle:hover { background: rgba(255,255,255,0.35); transform: scale(1.05); }
+        
+        .bot-info {
+            margin-top: 20px;
+            background: rgba(255,255,255,0.15);
+            padding: 15px;
+            border-radius: 8px;
+        }
+        
+        /* Módulos */
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .module-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: all 0.3s;
+            border-top: 5px solid;
+        }
+        .module-card:hover { transform: translateY(-10px); box-shadow: 0 8px 30px rgba(0,0,0,0.2); }
+        .module-card.localizador { border-color: #667eea; }
+        .module-card.recordatorios { border-color: #f59e0b; }
+        .module-card.empresas { border-color: #10b981; }
+        .module-card.usuarios { border-color: #ec4899; }
+        .module-card.plantillas { border-color: #8b5cf6; }
+        
+        .module-icon { font-size: 48px; margin-bottom: 15px; }
+        .module-card h3 { font-size: 20px; margin-bottom: 10px; }
+        .module-card p { color: #666; line-height: 1.6; }
+        
+        /* Botones */
+        .btn {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s;
+        }
+        .btn:hover { background: #5568d3; transform: translateY(-2px); }
+        
+        /* Tablas */
+        .section {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+        th { background: #f8f9fa; font-weight: bold; color: #667eea; }
+        tr:hover { background: #f8f9fa; }
+        
+        .badge {
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .badge-active { background: #d4edda; color: #155724; }
+        .badge-paused { background: #fff3cd; color: #856404; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-left">
+            <div class="empresa-logo">
+                <%= empresaActual?.id === 'merlata' ? '🏛️' : '🏢' %>
+            </div>
+            <div>
+                <h1>🤖 Bot GILC v5.0</h1>
+                <% if (empresaActual) { %>
+                    <small style="opacity: 0.9;"><%= empresaActual.nombre %></small>
+                <% } %>
+            </div>
+        </div>
+        <div class="user-info">
+            <span>👤 <%= user.username %> (<%= user.role %>)</span>
+            <a href="/dashboard/empresas" class="btn" style="background: rgba(255,255,255,0.2);">🏢 Empresas</a>
+            <a href="/logout" class="btn" style="background: rgba(255,255,255,0.2);">Salir</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Estadísticas -->
+        <div class="stats">
+            <div class="stat-card">
+                <h3>📊 Campañas</h3>
+                <div class="number"><%= stats.totalCampaigns %></div>
+            </div>
+            <div class="stat-card">
+                <h3>🟢 Activas</h3>
+                <div class="number"><%= stats.activeCampaigns %></div>
+            </div>
+            <div class="stat-card">
+                <h3>📋 Registros</h3>
+                <div class="number"><%= stats.totalRecords.toLocaleString() %></div>
+            </div>
+            <div class="stat-card">
+                <h3>✅ Localizados</h3>
+                <div class="number"><%= stats.locatedRecords.toLocaleString() %></div>
+            </div>
+            <div class="stat-card">
+                <h3>👥 Usuarios</h3>
+                <div class="number"><%= stats.totalUsers %></div>
+            </div>
+        </div>
+
+        <!-- Control del Bot -->
+        <div class="bot-control">
+            <h2>⚙️ Control del Bot de Localización</h2>
+            <div class="bot-status-container">
+                <div class="status-indicator">
+                    <span class="status-dot" id="statusDot"></span>
+                    <span id="statusText">⏳ Cargando...</span>
+                </div>
+                <% if (user.role === 'admin') { %>
+                    <button class="btn-toggle" id="toggleBtn" onclick="toggleBot()">
+                        <span id="toggleBtnText">⏳</span>
+                    </button>
+                <% } %>
+            </div>
+            <p class="bot-info" id="botInfo">Verificando estado...</p>
+        </div>
+
+        <!-- Módulos -->
+        <h2 style="margin-bottom: 20px;">📦 Módulos del Sistema</h2>
+        <div class="modules-grid">
+            <div class="module-card localizador" onclick="location.href='/dashboard/localizador'">
+                <div class="module-icon">🎯</div>
+                <h3>Localizador</h3>
+                <p>Carga CSV, localiza deudores y exporta resultados</p>
+            </div>
+            <div class="module-card recordatorios" onclick="location.href='/dashboard/recordatorios'">
+                <div class="module-icon">⏰</div>
+                <h3>Recordatorios</h3>
+                <p>Programa seguimientos automáticos</p>
+            </div>
+            <div class="module-card empresas" onclick="location.href='/dashboard/empresas'">
+                <div class="module-icon">🏢</div>
+                <h3>Empresas</h3>
+                <p>Gestiona múltiples empresas</p>
+            </div>
+            <div class="module-card usuarios" onclick="location.href='/dashboard/users'">
+                <div class="module-icon">👥</div>
+                <h3>Usuarios</h3>
+                <p>Administra usuarios y roles</p>
+            </div>
+            <div class="module-card plantillas" onclick="location.href='/dashboard/plantillas'">
+                <div class="module-icon">📝</div>
+                <h3>Plantillas</h3>
+                <p>Editor de mensajes personalizados</p>
+            </div>
+        </div>
+
+        <!-- Campañas recientes -->
+        <div class="section">
+            <h2>📋 Campañas Recientes</h2>
+            <% if (campaigns.length === 0) { %>
+                <p style="text-align: center; padding: 40px; color: #999;">
+                    No hay campañas. <a href="/dashboard/localizador" class="btn">Crear primera campaña</a>
+                </p>
+            <% } else { %>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Estado</th>
+                            <th>Registros</th>
+                            <th>Localizados</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% campaigns.forEach(c => { %>
+                            <tr>
+                                <td><strong><%= c.name %></strong></td>
+                                <td><span class="badge badge-<%= c.status %>"><%= c.status %></span></td>
+                                <td><%= c.totalRecords %></td>
+                                <td><%= c.locatedRecords %></td>
+                                <td><a href="/dashboard/localizador/<%= c.id %>" class="btn">Ver</a></td>
+                            </tr>
+                        <% }); %>
+                    </tbody>
+                </table>
+            <% } %>
+        </div>
+    </div>
+
+    <script>
+        let botEnabled = false;
+
+        async function loadBotStatus() {
+            try {
+                const res = await fetch('/api/config');
+                const data = await res.json();
+                botEnabled = data.config.botEnabled;
+                updateUI();
+            } catch (e) {
+                document.getElementById('botInfo').innerHTML = '❌ Error al cargar estado';
+            }
+        }
+
+        function updateUI() {
+            const dot = document.getElementById('statusDot');
+            const text = document.getElementById('statusText');
+            const btn = document.getElementById('toggleBtnText');
+            const info = document.getElementById('botInfo');
+
+            if (botEnabled) {
+                dot.className = 'status-dot active';
+                text.innerHTML = '<strong>🟢 Bot Activo</strong>';
+                btn.textContent = '🔴 Desactivar Bot';
+                info.innerHTML = '✅ Bot procesando mensajes y localizando deudores automáticamente';
+            } else {
+                dot.className = 'status-dot inactive';
+                text.innerHTML = '<strong>🔴 Bot Desactivado</strong>';
+                btn.textContent = '🟢 Activar Bot';
+                info.innerHTML = '⚠️ Bot desactivado - No se procesarán mensajes automáticamente';
+            }
+        }
+
+        async function toggleBot() {
+            const newState = !botEnabled;
+            if (!confirm(newState ? '¿Activar bot?' : '¿Desactivar bot?')) return;
+
+            try {
+                const res = await fetch('/api/config/toggle-bot', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ enabled: newState })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    botEnabled = data.botEnabled;
+                    updateUI();
+                    alert('✅ ' + data.message);
+                }
+            } catch (e) {
+                alert('❌ Error de conexión');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadBotStatus);
+    </script>
+</body>
+</html>

@@ -1,0 +1,455 @@
+<%- include('partials/header') %>
+
+<style>
+    .dash-hero {
+        background: linear-gradient(135deg, var(--sol-night) 0%, #2b2b8f 100%);
+        color: #fff;
+        border-radius: var(--sol-radius);
+        padding: 2rem;
+        box-shadow: var(--sol-shadow-lg);
+        margin-bottom: 1.5rem;
+        position: relative;
+        overflow: hidden;
+    }
+    .dash-hero::after {
+        content: "";
+        position: absolute;
+        top: -40px; right: -40px;
+        width: 180px; height: 180px;
+        background: rgba(255,255,255,0.06);
+        border-radius: 50%;
+    }
+    .hero-title { font-size: 1.9rem; font-weight: 700; margin-bottom: 0.35rem; }
+    .hero-sub { color: rgba(255,255,255,0.78); margin-bottom: 0; }
+    .ctrl-panel {
+        background: rgba(255,255,255,0.1);
+        border: 1px solid rgba(255,255,255,0.15);
+        border-radius: var(--sol-radius);
+        padding: 1.5rem;
+        backdrop-filter: blur(10px);
+    }
+    .toggle-btn {
+        border: none;
+        border-radius: 14px;
+        padding: 0.8rem 1rem;
+        font-weight: 700;
+        font-size: 0.85rem;
+        transition: all 0.2s ease;
+        width: 100%;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+    .toggle-btn.on { background: #fff; color: var(--sol-night); }
+    .toggle-btn.off { background: #ef4444; color: #fff; }
+    .toggle-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.2); }
+    .toggle-btn:disabled { opacity: 0.6; cursor: wait; }
+    .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        border-radius: 999px;
+        font-weight: 700;
+        font-size: 0.9rem;
+    }
+    .status-pill.on { background: rgba(34,197,94,0.2); color: #d1fae5; border: 1px solid rgba(34,197,94,0.4); }
+    .status-pill.off { background: rgba(239,68,68,0.2); color: #fee2e2; border: 1px solid rgba(239,68,68,0.4); }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: currentColor; box-shadow: 0 0 12px currentColor; }
+    .toggle-label { font-size: 0.75rem; color: rgba(255,255,255,0.6); margin-bottom: 0.3rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    .metric-card {
+        background: var(--sol-surface);
+        border: 1px solid rgba(25,25,112,0.08);
+        border-radius: var(--sol-radius);
+        box-shadow: var(--sol-shadow);
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .metric-card:hover { transform: translateY(-3px); box-shadow: var(--sol-shadow-lg); }
+    .metric-card .card-body { padding: 1.25rem; }
+    .panel-card {
+        background: var(--sol-surface);
+        border: 1px solid var(--sol-border);
+        border-radius: var(--sol-radius);
+        box-shadow: var(--sol-shadow);
+        overflow: hidden;
+    }
+    .panel-card .card-header {
+        background: linear-gradient(180deg, #fff 0%, #f8fafc 100%);
+        border-bottom: 1px solid var(--sol-border);
+        padding: 1rem 1.25rem;
+        font-weight: 700;
+        color: var(--sol-night);
+    }
+    .refresh-btn {
+        border-radius: 12px;
+        border-color: rgba(25,25,112,0.2);
+        color: var(--sol-night);
+        font-weight: 600;
+    }
+    .refresh-btn:hover { background: var(--sol-night); border-color: var(--sol-night); color: white; }
+    .sol-table thead th {
+        color: var(--sol-night);
+        font-size: 0.82rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        font-weight: 700;
+        border-bottom: 1px solid var(--sol-border);
+    }
+    .sol-table tbody tr:hover { background: rgba(236,239,241,0.55); }
+    .badge-activity {
+        background: rgba(25,25,112,0.1);
+        color: var(--sol-night);
+        border: 1px solid rgba(25,25,112,0.12);
+        border-radius: 999px;
+        padding: 0.4rem 0.75rem;
+        font-weight: 700;
+    }
+    .anti-ban-card {
+        background: rgba(255,255,255,0.08);
+        border: 1px solid rgba(255,255,255,0.12);
+        border-radius: var(--sol-radius-sm);
+        padding: 1rem;
+        margin-top: 1rem;
+    }
+    .anti-ban-item { display: flex; justify-content: space-between; padding: 0.25rem 0; font-size: 0.82rem; }
+    .anti-ban-label { color: rgba(255,255,255,0.6); }
+    .anti-ban-value { color: #fff; font-weight: 600; }
+</style>
+
+<div class="container-fluid py-4">
+    <!-- HERO -->
+    <div class="dash-hero">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-5">
+                <div class="hero-title"><i class="fas fa-chart-line me-2"></i>Dashboard CRM</div>
+                <p class="hero-sub">Panel ejecutivo de monitoreo y control del sistema.</p>
+            </div>
+            <div class="col-lg-7">
+                <div class="ctrl-panel">
+                    <div class="row g-3">
+                        <!-- BOT GLOBAL -->
+                        <div class="col-md-4">
+                            <div class="toggle-label">Bot Global</div>
+                            <button id="btnGlobalBot" class="toggle-btn on" onclick="toggleGlobalBot()">
+                                <i class="fas fa-robot"></i>
+                                <span id="txtGlobalBot">Activo</span>
+                            </button>
+                        </div>
+                        <!-- LOCALIZACION -->
+                        <div class="col-md-4">
+                            <div class="toggle-label">Localización</div>
+                            <button id="btnLoc" class="toggle-btn on" onclick="toggleCampaign('localization')">
+                                <i class="fas fa-search-location"></i>
+                                <span id="txtLoc">Activo</span>
+                            </button>
+                        </div>
+                        <!-- RECORDATORIOS -->
+                        <div class="col-md-4">
+                            <div class="toggle-label">Recordatorios</div>
+                            <button id="btnRem" class="toggle-btn on" onclick="toggleCampaign('reminders')">
+                                <i class="fas fa-bell"></i>
+                                <span id="txtRem">Activo</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- ANTI-BAN INFO -->
+                    <div class="anti-ban-card">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span style="font-size:0.85rem; font-weight:700;"><i class="fas fa-shield-alt me-1"></i>Anti-Ban</span>
+                            <span id="antiBanBadge" class="badge bg-success" style="font-size:0.75rem;">Normal</span>
+                        </div>
+                        <div class="anti-ban-item">
+                            <span class="anti-ban-label">Mensajes/hora</span>
+                            <span class="anti-ban-value" id="abHour">0/40</span>
+                        </div>
+                        <div class="anti-ban-item">
+                            <span class="anti-ban-label">Mensajes/día</span>
+                            <span class="anti-ban-value" id="abDay">0/200</span>
+                        </div>
+                        <div class="anti-ban-item">
+                            <span class="anti-ban-label">Bloqueos</span>
+                            <span class="anti-ban-value" id="abBlocks">0</span>
+                        </div>
+                    </div>
+
+                    <div class="small mt-2" style="color: rgba(255,255,255,0.5);">
+                        Actualización: <span id="lastUpdate"><%= new Date().toLocaleString() %></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- METRICS -->
+    <div class="row mb-4">
+        <div class="col-md-2 mb-3">
+            <div class="metric-card"><div class="card-body">
+                <div class="metric-label">Empresas</div>
+                <h3 class="metric-value" id="totalEmpresas"><%= stats.totalEmpresas || 0 %></h3>
+            </div></div>
+        </div>
+        <div class="col-md-2 mb-3">
+            <div class="metric-card"><div class="card-body">
+                <div class="metric-label">Instancias</div>
+                <h3 class="metric-value" id="totalInstancias"><%= stats.totalInstancias || 0 %></h3>
+            </div></div>
+        </div>
+        <div class="col-md-2 mb-3">
+            <div class="metric-card"><div class="card-body">
+                <div class="metric-label">Campañas</div>
+                <h3 class="metric-value" id="totalCampaigns"><%= stats.totalCampaigns %></h3>
+            </div></div>
+        </div>
+        <div class="col-md-2 mb-3">
+            <div class="metric-card"><div class="card-body">
+                <div class="metric-label">Activas</div>
+                <h3 class="metric-value green" id="activeCampaigns"><%= stats.activeCampaigns %></h3>
+            </div></div>
+        </div>
+        <div class="col-md-2 mb-3">
+            <div class="metric-card"><div class="card-body">
+                <div class="metric-label">Usuarios</div>
+                <h3 class="metric-value" id="totalUsers"><%= stats.totalUsers %></h3>
+            </div></div>
+        </div>
+        <div class="col-md-2 mb-3">
+            <div class="metric-card"><div class="card-body">
+                <div class="metric-label">Sistema</div>
+                <h3 class="metric-value" id="sysStatus" style="font-size:1.5rem;">Online</h3>
+            </div></div>
+        </div>
+    </div>
+
+    <!-- INSTANCIAS STATUS -->
+    <% if (instancias && instancias.length > 0) { %>
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="panel-card">
+                <div class="card-header"><i class="fas fa-plug me-2"></i>Instancias Evolution API</div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table sol-table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Instancia</th>
+                                    <th>WhatsApp</th>
+                                    <th>Estado</th>
+                                    <th>Enviados Hoy</th>
+                                    <th>Límite/Día</th>
+                                    <th>Total Enviados</th>
+                                    <th>Total Errores</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% instancias.forEach(i => { %>
+                                <tr>
+                                    <td><strong><%= i.nombre %></strong></td>
+                                    <td><%= i.phoneNumber || '-' %></td>
+                                    <td>
+                                        <span class="badge-sol <%= i.activo ? 'badge-sol-green' : 'badge-sol-orange' %>">
+                                            <%= i.activo ? 'Activa' : 'Inactiva' %>
+                                        </span>
+                                    </td>
+                                    <td><%= (i.stats && i.stats.sentToday) || 0 %></td>
+                                    <td><%= (i.antiBan && i.antiBan.maxPerDay) || 200 %></td>
+                                    <td><%= (i.stats && i.stats.totalSent) || 0 %></td>
+                                    <td><%= (i.stats && i.stats.totalFailed) || 0 %></td>
+                                </tr>
+                                <% }); %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <% } %>
+
+    <!-- CHARTS -->
+    <div class="row mb-4">
+        <div class="col-lg-6 mb-4">
+            <div class="panel-card">
+                <div class="card-header"><i class="fas fa-chart-pie me-2"></i>Campañas por Estado</div>
+                <div class="card-body"><div style="height:280px; position:relative;"><canvas id="chartStatus"></canvas></div></div>
+            </div>
+        </div>
+        <div class="col-lg-6 mb-4">
+            <div class="panel-card">
+                <div class="card-header"><i class="fas fa-chart-bar me-2"></i>Tasa de Éxito</div>
+                <div class="card-body"><div style="height:280px; position:relative;"><canvas id="chartSuccess"></canvas></div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ACTIVITY -->
+    <div class="row">
+        <div class="col-12 mb-4">
+            <div class="panel-card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span><i class="fas fa-history me-2"></i>Actividad Reciente</span>
+                    <button class="btn btn-sm refresh-btn" onclick="loadMetrics()"><i class="fas fa-sync me-1"></i>Actualizar</button>
+                </div>
+                <div class="card-body">
+                    <div id="activityTable">
+                        <div class="text-center py-4">
+                            <div class="spinner-border spinner-border-sm" style="color:var(--sol-night);"></div>
+                            <span class="ms-2 text-muted">Cargando...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+var chartStatus = null;
+var chartSuccess = null;
+var state = {
+    botEnabled: true,
+    globalBot: true,
+    localization: true,
+    reminders: true
+};
+
+document.addEventListener('DOMContentLoaded', function() {
+    refreshStatus();
+    loadMetrics();
+    setInterval(refreshStatus, 10000);
+    setInterval(loadMetrics, 30000);
+});
+
+function refreshStatus() {
+    fetch('/api/bot/status').then(function(r) {
+        if (!r.ok) return;
+        return r.json();
+    }).then(function(data) {
+        if (!data || !data.success) return;
+        state.botEnabled = data.botEnabled;
+        state.globalBot = data.globalBotEnabled;
+        state.localization = data.campaignsEnabled ? data.campaignsEnabled.localization : true;
+        state.reminders = data.campaignsEnabled ? data.campaignsEnabled.reminders : true;
+        updateAllUI();
+        if (data.antiBan) updateAntiBan(data.antiBan);
+    }).catch(function(e) { console.log('Status check:', e.message); });
+}
+
+function updateAllUI() {
+    setToggle('btnGlobalBot', 'txtGlobalBot', state.globalBot, 'Bot Global');
+    setToggle('btnLoc', 'txtLoc', state.localization, 'Localización');
+    setToggle('btnRem', 'txtRem', state.reminders, 'Recordatorios');
+    var sys = document.getElementById('sysStatus');
+    if (sys) sys.innerText = state.botEnabled ? 'Online' : 'Offline';
+    var upd = document.getElementById('lastUpdate');
+    if (upd) upd.innerText = new Date().toLocaleString();
+}
+
+function setToggle(btnId, txtId, enabled, label) {
+    var btn = document.getElementById(btnId);
+    var txt = document.getElementById(txtId);
+    if (btn) { btn.classList.remove('on','off'); btn.classList.add(enabled ? 'on' : 'off'); }
+    if (txt) txt.innerText = (label || '') + ': ' + (enabled ? 'ON' : 'OFF');
+}
+
+function updateAntiBan(ab) {
+    var badge = document.getElementById('antiBanBadge');
+    var h = document.getElementById('abHour');
+    var d = document.getElementById('abDay');
+    var b = document.getElementById('abBlocks');
+    if (badge) { badge.innerText = ab.paused ? 'PAUSADO' : 'Normal'; badge.className = 'badge ' + (ab.paused ? 'bg-danger' : 'bg-success'); }
+    if (h) h.innerText = (ab.totalHour || 0) + '/40';
+    if (d) d.innerText = (ab.totalDay || 0) + '/200';
+    if (b) b.innerText = (ab.blocksDay || 0);
+}
+
+function toggleGlobalBot() {
+    var btn = document.getElementById('btnGlobalBot');
+    if (btn) btn.disabled = true;
+    fetch('/api/bot/toggle-global', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ enabled: !state.globalBot })
+    }).then(function(r) { return r.json(); }).then(function(data) {
+        if (data.success) { state.globalBot = data.globalBotEnabled; updateAllUI(); }
+        else alert('Error: ' + data.error);
+    }).catch(function(e) { alert('Error: ' + e.message); }).finally(function() {
+        if (btn) btn.disabled = false;
+    });
+}
+
+function toggleCampaign(type) {
+    var current = type === 'localization' ? state.localization : state.reminders;
+    var btnId = type === 'localization' ? 'btnLoc' : 'btnRem';
+    var btn = document.getElementById(btnId);
+    if (btn) btn.disabled = true;
+    fetch('/api/bot/toggle-campaign/' + type, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ enabled: !current })
+    }).then(function(r) { return r.json(); }).then(function(data) {
+        if (data.success) {
+            if (type === 'localization') state.localization = data.enabled;
+            else state.reminders = data.enabled;
+            updateAllUI();
+        } else alert('Error: ' + data.error);
+    }).catch(function(e) { alert('Error: ' + e.message); }).finally(function() {
+        if (btn) btn.disabled = false;
+    });
+}
+
+function loadMetrics() {
+    fetch('/api/metrics').then(function(r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+    }).then(function(data) {
+        if (!data.success) throw new Error(data.error);
+        renderStatusChart(data.distribution);
+        renderSuccessChart(data.successRates);
+        renderActivity(data.activities);
+    }).catch(function(e) {
+        console.error('Metrics error:', e);
+        var el = document.getElementById('activityTable');
+        if (el) el.innerHTML = '<div class="alert alert-warning">Error: ' + e.message + '</div>';
+    });
+}
+
+function renderStatusChart(dist) {
+    var ctx = document.getElementById('chartStatus');
+    if (!ctx) return;
+    if (chartStatus) chartStatus.destroy();
+    chartStatus = new Chart(ctx, {
+        type: 'doughnut',
+        data: { labels: dist.labels, datasets: [{ data: dist.data, backgroundColor: ['#191970','#2E3A8C','#A9B4BC','#22C55E','#EF4444'], borderWidth: 2, borderColor: '#fff' }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+    });
+}
+
+function renderSuccessChart(rates) {
+    var ctx = document.getElementById('chartSuccess');
+    if (!ctx) return;
+    if (chartSuccess) chartSuccess.destroy();
+    if (!rates || rates.length === 0) { ctx.parentElement.innerHTML = '<div class="d-flex align-items-center justify-content-center h-100"><p class="text-muted">Sin datos</p></div>'; return; }
+    chartSuccess = new Chart(ctx, {
+        type: 'bar',
+        data: { labels: rates.map(function(r) { return r.name.substring(0,20); }), datasets: [{ label: 'Exito %', data: rates.map(function(r) { return r.rate; }), backgroundColor: rates.map(function(r) { return r.rate >= 80 ? '#22C55E' : r.rate >= 50 ? '#2E3A8C' : '#EF4444'; }), borderRadius: 8 }] },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } }, plugins: { legend: { display: false } } }
+    });
+}
+
+function renderActivity(activities) {
+    var el = document.getElementById('activityTable');
+    if (!el) return;
+    if (!activities || activities.length === 0) { el.innerHTML = '<p class="text-center text-muted py-4">Sin actividad reciente</p>'; return; }
+    var rows = activities.map(function(a) {
+        var d = typeof a.details === 'object' ? JSON.stringify(a.details).substring(0,80) : (a.details || '-');
+        return '<tr><td><span class="badge-activity">' + a.action + '</span></td><td>' + a.user + '</td><td><small>' + new Date(a.timestamp).toLocaleString() + '</small></td><td><small>' + d + '</small></td></tr>';
+    }).join('');
+    el.innerHTML = '<div class="table-responsive"><table class="table sol-table align-middle mb-0"><thead><tr><th>Acción</th><th>Usuario</th><th>Fecha</th><th>Detalles</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+}
+</script>
+
+<%- include('partials/footer') %>

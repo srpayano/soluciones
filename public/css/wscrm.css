@@ -1,0 +1,201 @@
+/* WS-CRM - Estilos Globales */
+/* Paleta: Mist Gray #ECEFF1 + Midnight Blue #191970 */
+
+:root {
+    --sol-mist: #ECEFF1;
+    --sol-night: #191970;
+    --sol-night-dark: #12124f;
+    --sol-night-light: #2b2b8f;
+    --sol-surface: #ffffff;
+    --sol-bg: #f8fafc;
+    --sol-text: #111827;
+    --sol-muted: #6b7280;
+    --sol-border: #dbe3e8;
+    --sol-green: #22c55e;
+    --sol-red: #ef4444;
+    --sol-orange: #f59e0b;
+    --sol-blue: #3b82f6;
+    --sol-radius: 16px;
+    --sol-radius-sm: 12px;
+    --sol-shadow: 0 8px 24px rgba(15,23,42,0.08);
+    --sol-shadow-lg: 0 10px 30px rgba(25,25,112,0.08);
+    --sol-sidebar-w: 260px;
+    --sol-topbar-h: 64px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    background: linear-gradient(180deg, var(--sol-bg) 0%, var(--sol-mist) 100%);
+    color: var(--sol-text);
+    font-family: Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif;
+    margin: 0;
+    min-height: 100vh;
+}
+
+/* SIDEBAR */
+.wscrm-sidebar {
+    width: var(--sol-sidebar-w);
+    min-height: 100vh;
+    background: linear-gradient(180deg, var(--sol-night-dark) 0%, var(--sol-night) 100%);
+    color: #fff;
+    position: fixed;
+    top: 0; left: 0;
+    z-index: 1000;
+    overflow-y: auto;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-brand {
+    padding: 1.5rem 1.25rem;
+    font-size: 1.4rem;
+    font-weight: 800;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.sidebar-brand i { color: var(--sol-green); font-size: 1.6rem; }
+
+.sidebar-nav {
+    list-style: none;
+    padding: 0.75rem 0;
+    margin: 0;
+}
+
+.sidebar-nav li a {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.7rem 1.25rem;
+    color: rgba(255,255,255,0.72);
+    text-decoration: none;
+    font-size: 0.92rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    border-left: 3px solid transparent;
+}
+
+.sidebar-nav li a:hover, .sidebar-nav li a.active {
+    background: rgba(255,255,255,0.08);
+    color: #fff;
+    border-left-color: var(--sol-green);
+}
+
+.sidebar-nav li a i { width: 20px; text-align: center; }
+
+.sidebar-section-title {
+    padding: 1rem 1.25rem 0.4rem;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: rgba(255,255,255,0.4);
+    font-weight: 700;
+}
+
+/* MAIN */
+.wscrm-main { margin-left: var(--sol-sidebar-w); min-height: 100vh; }
+
+.wscrm-topbar {
+    height: var(--sol-topbar-h);
+    background: var(--sol-surface);
+    border-bottom: 1px solid var(--sol-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 1.5rem;
+    position: sticky;
+    top: 0;
+    z-index: 500;
+}
+
+.topbar-brand { font-weight: 700; color: var(--sol-night); font-size: 1.1rem; }
+.topbar-user { display: flex; align-items: center; gap: 0.75rem; }
+.topbar-user .uname { font-weight: 600; font-size: 0.9rem; }
+.topbar-user .urole { font-size: 0.78rem; color: var(--sol-muted); }
+
+.wscrm-content { padding: 1.5rem; }
+
+/* CARDS */
+.sol-card {
+    background: var(--sol-surface);
+    border: 1px solid rgba(25,25,112,0.08);
+    border-radius: var(--sol-radius);
+    box-shadow: var(--sol-shadow);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.sol-card:hover { transform: translateY(-2px); box-shadow: var(--sol-shadow-lg); }
+.sol-card .card-header {
+    background: linear-gradient(180deg, #fff 0%, #f8fafc 100%);
+    border-bottom: 1px solid var(--sol-border);
+    padding: 1rem 1.25rem;
+    font-weight: 700;
+    color: var(--sol-night);
+}
+.sol-card .card-body { padding: 1.25rem; }
+
+/* BUTTONS */
+.btn-sol {
+    background: var(--sol-night);
+    color: #fff;
+    border: none;
+    border-radius: var(--sol-radius-sm);
+    padding: 0.6rem 1.2rem;
+    font-weight: 600;
+    transition: all 0.2s;
+}
+.btn-sol:hover { background: var(--sol-night-light); color: #fff; transform: translateY(-1px); }
+.btn-sol-outline {
+    background: transparent;
+    color: var(--sol-night);
+    border: 2px solid var(--sol-night);
+    border-radius: var(--sol-radius-sm);
+    padding: 0.6rem 1.2rem;
+    font-weight: 600;
+}
+.btn-sol-outline:hover { background: var(--sol-night); color: #fff; }
+.btn-sol-success { background: var(--sol-green); color: #fff; border: none; border-radius: var(--sol-radius-sm); padding: 0.6rem 1.2rem; font-weight: 600; }
+.btn-sol-danger { background: var(--sol-red); color: #fff; border: none; border-radius: var(--sol-radius-sm); padding: 0.6rem 1.2rem; font-weight: 600; }
+
+/* TABLES */
+.sol-table thead th {
+    background: var(--sol-mist);
+    color: var(--sol-night);
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 700;
+    border: none;
+    padding: 0.75rem 1rem;
+}
+.sol-table tbody tr:hover { background: rgba(236,239,241,0.55); }
+.sol-table td { padding: 0.75rem 1rem; border-color: var(--sol-border); }
+
+/* FORMS */
+.form-control:focus, .form-select:focus {
+    border-color: var(--sol-night-light);
+    box-shadow: 0 0 0 3px rgba(25,25,112,0.1);
+}
+.form-label { font-weight: 600; font-size: 0.88rem; }
+
+/* BADGES */
+.badge-sol { border-radius: 999px; padding: 0.35rem 0.75rem; font-weight: 700; font-size: 0.78rem; }
+.badge-sol-green { background: rgba(34,197,94,0.15); color: #15803d; }
+.badge-sol-red { background: rgba(239,68,68,0.15); color: #dc2626; }
+.badge-sol-orange { background: rgba(245,158,11,0.15); color: #d97706; }
+.badge-sol-blue { background: rgba(25,25,112,0.12); color: var(--sol-night); }
+
+/* RESPONSIVE */
+@media (max-width: 991px) {
+    .wscrm-sidebar { transform: translateX(-100%); }
+    .wscrm-sidebar.show { transform: translateX(0); }
+    .wscrm-main { margin-left: 0; }
+    .sidebar-toggle { display: block !important; }
+}
+.sidebar-toggle { display: none; background: none; border: none; font-size: 1.3rem; color: var(--sol-night); cursor: pointer; }
+
+/* METRIC */
+.metric-value { font-size: 2rem; font-weight: 800; color: var(--sol-night); }
+.metric-value.green { color: var(--sol-green); }
+.metric-label { color: var(--sol-muted); font-size: 0.9rem; font-weight: 600; }

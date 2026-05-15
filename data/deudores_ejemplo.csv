@@ -1,0 +1,6 @@
+﻿Cedula,Nombre,Telefono,Monto,Banco,Tipo_Deuda,Fecha_Vencimiento,Dias_Mora,Fecha_Acuerdo_Pago,Estado
+00112345678,Juan Perez,18095551234,75000,Banco BHD Leon,Tarjeta de Credito,2025-01-15,90,,Activo
+00298765432,Maria Rodriguez,18095555678,250000,Banco Popular,Prestamo Personal,2025-02-01,73,,Activo
+40212345678,Carlos Gomez,18095559012,150000,Banreservas,Prestamo Vehicular,2024-12-20,116,,Activo
+00312345678,Ana Martinez,18095553456,45000,Scotiabank,Tarjeta de Credito,2025-03-01,45,,Activo
+40112345678,Pedro Sanchez,18095557890,500000,Banco BHD Leon,Hipoteca,2024-11-15,151,,Activo

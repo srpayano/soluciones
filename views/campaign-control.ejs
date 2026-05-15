@@ -1,0 +1,116 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control de Campaña - <%= campaign.name %></title>
+    <style>
+        :root { --primary: <%= empresaActual.color %>; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background: #f8fafc; color: #0f172a; }
+        .navbar { background: white; border-bottom: 3px solid var(--primary); padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; }
+        .navbar h1 { color: var(--primary); font-size: 20px; }
+        .btn { padding: 10px 20px; border-radius: 6px; border: none; cursor: pointer; font-weight: bold; text-decoration: none; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-success { background: #10b981; color: white; }
+        .btn-warning { background: #f59e0b; color: white; }
+        .btn-danger { background: #ef4444; color: white; }
+        
+        .container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
+        .card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        .status-badge { padding: 8px 16px; border-radius: 20px; font-weight: bold; font-size: 14px; }
+        .status-active { background: #dcfce7; color: #16a34a; }
+        .status-paused { background: #fef3c7; color: #d97706; }
+        .status-completed { background: #e0e7ff; color: #6366f1; }
+        
+        .control-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+        label { display: block; margin-bottom: 5px; font-weight: 600; color: #64748b; font-size: 14px; }
+        input[type="time"], select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <h1>🎛️ Control de Campaña: <%= campaign.name %></h1>
+        <a href="/dashboard/localizador" class="btn btn-primary">← Volver</a>
+    </nav>
+
+    <div class="container">
+        <!-- ESTADO ACTUAL -->
+        <div class="card">
+            <h2 style="margin-bottom: 20px;">Estado Actual</h2>
+            <div style="display: flex; gap: 30px; align-items: center;">
+                <div>
+                    <span class="status-badge status-<%= campaign.status %>">
+                        <%= campaign.status === 'active' ? '✅ ACTIVA' : 
+                            campaign.status === 'paused' ? '⏸️ PAUSADA' : 
+                            '✔️ COMPLETADA' %>
+                    </span>
+                </div>
+                <div style="flex: 1;">
+                    <strong>Envío Automático:</strong> 
+                    <span style="color: <%= campaign.autoSend ? '#10b981' : '#ef4444' %>; font-weight: bold;">
+                        <%= campaign.autoSend ? 'HABILITADO' : 'DESHABILITADO' %>
+                    </span>
+                </div>
+                <div>
+                    <form action="/dashboard/localizador/<%= campaign.id %>/toggle-status" method="POST" style="display: inline;">
+                        <% if(campaign.status === 'active') { %>
+                            <button type="submit" class="btn btn-warning">⏸️ Pausar Campaña</button>
+                        <% } else if(campaign.status === 'paused') { %>
+                            <button type="submit" class="btn btn-success">▶️ Reanudar Campaña</button>
+                        <% } %>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONFIGURACIÓN DE HORARIOS -->
+        <div class="card">
+            <h2 style="margin-bottom: 20px;">⏰ Horarios de Operación</h2>
+            <form action="/dashboard/localizador/<%= campaign.id %>/update-schedule" method="POST">
+                <div class="control-grid">
+                    <div>
+                        <label>Lunes a Viernes - Inicio</label>
+                        <input type="time" name="lv_start" value="<%= campaign.schedule?.lunes_viernes?.start || '08:00' %>" required>
+                    </div>
+                    <div>
+                        <label>Lunes a Viernes - Fin</label>
+                        <input type="time" name="lv_end" value="<%= campaign.schedule?.lunes_viernes?.end || '17:00' %>" required>
+                    </div>
+                    <div>
+                        <label>Sábado - Inicio</label>
+                        <input type="time" name="sab_start" value="<%= campaign.schedule?.sabado?.start || '09:00' %>">
+                    </div>
+                    <div>
+                        <label>Sábado - Fin</label>
+                        <input type="time" name="sab_end" value="<%= campaign.schedule?.sabado?.end || '13:00' %>">
+                    </div>
+                    <div>
+                        <label>¿Trabajar Domingos?</label>
+                        <select name="domingo_enabled">
+                            <option value="false" <%= !campaign.schedule?.domingo?.enabled ? 'selected' : '' %>>NO</option>
+                            <option value="true" <%= campaign.schedule?.domingo?.enabled ? 'selected' : '' %>>SÍ</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-success" style="margin-top: 20px;">💾 Guardar Horarios</button>
+            </form>
+        </div>
+
+        <!-- ACCIONES RÁPIDAS -->
+        <div class="card">
+            <h2 style="margin-bottom: 20px;">🔧 Acciones Rápidas</h2>
+            <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                <a href="/dashboard/localizador/<%= campaign.id %>" class="btn btn-primary">👁️ Ver Detalles</a>
+                <a href="/dashboard/localizador/<%= campaign.id %>/export" class="btn btn-success">📥 Localizados</a>
+                <a href="/dashboard/localizador/<%= campaign.id %>/export-not-located" class="btn" style="background: #f59e0b; color: white;">📤 No Localizados</a>
+                <a href="/dashboard/localizador/<%= campaign.id %>/export-all" class="btn" style="background: #6366f1; color: white;">📊 Exportar Todo</a>
+                <form action="/dashboard/localizador/<%= campaign.id %>/delete" method="POST" style="display: inline;" onsubmit="return confirm('¿Eliminar esta campaña? Esta acción es IRREVERSIBLE.')">
+                    <button type="submit" class="btn btn-danger">🗑️ Eliminar Campaña</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+

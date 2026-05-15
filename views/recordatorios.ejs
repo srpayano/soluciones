@@ -1,0 +1,456 @@
+<%- include('partials/header') %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 style="color: var(--sol-night); font-weight: 700;"><i class="fas fa-bell me-2"></i>Recordatorios</h2>
+        <p class="text-muted mb-0">Programa mensajes WhatsApp para enviar en fecha y hora específica</p>
+    </div>
+    <div class="d-flex gap-2">
+        <button class="btn btn-sol-outline btn-sm" data-bs-toggle="modal" data-bs-target="#csvLibraryModal">
+            <i class="fas fa-database me-1"></i>Biblioteca CSV
+        </button>
+        <button class="btn btn-sol btn-sm" data-bs-toggle="modal" data-bs-target="#createReminderModal">
+            <i class="fas fa-plus me-1"></i>Nuevo Recordatorio
+        </button>
+    </div>
+</div>
+
+<!-- Stats -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3"><div class="sol-card"><div class="card-body text-center">
+        <div class="metric-value" id="totalPending">0</div><div class="metric-label">Pendientes</div>
+    </div></div></div>
+    <div class="col-md-3 mb-3"><div class="sol-card"><div class="card-body text-center">
+        <div class="metric-value" style="color:#22c55e;" id="totalSent">0</div><div class="metric-label">Enviados</div>
+    </div></div></div>
+    <div class="col-md-3 mb-3"><div class="sol-card"><div class="card-body text-center">
+        <div class="metric-value" style="color:#ef4444;" id="totalFailed">0</div><div class="metric-label">Fallidos</div>
+    </div></div></div>
+    <div class="col-md-3 mb-3"><div class="sol-card"><div class="card-body text-center">
+        <div class="metric-value" style="color:#f59e0b;" id="totalCancelled">0</div><div class="metric-label">Cancelados</div>
+    </div></div></div>
+</div>
+
+<!-- Table -->
+<div class="sol-card">
+    <div class="card-header"><i class="fas fa-list me-2"></i>Recordatorios</div>
+    <div class="card-body">
+        <div id="remindersTable">
+            <div class="text-center py-4"><div class="spinner-border spinner-border-sm" style="color:var(--sol-night);"></div><span class="ms-2 text-muted">Cargando...</span></div>
+        </div>
+    </div>
+</div>
+
+<!-- CSV Library Modal -->
+<div class="modal fade" id="csvLibraryModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content" style="border-radius:var(--sol-radius);">
+            <div class="modal-header" style="background:var(--sol-night); color:#fff;">
+                <h5 class="modal-title"><i class="fas fa-database me-2"></i>Biblioteca CSV - Recordatorios</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <form id="uploadRecCsvForm" enctype="multipart/form-data" class="d-flex gap-2 align-items-end">
+                        <div class="flex-grow-1">
+                            <label class="form-label">Subir CSV nuevo</label>
+                            <input type="file" name="csvFile" class="form-control form-control-sm" accept=".csv" required>
+                            <small class="text-muted">Máximo 100 números. Columnas: nombre, telefono, deuda, motivo</small>
+                        </div>
+                        <button type="submit" class="btn btn-sol btn-sm"><i class="fas fa-upload me-1"></i>Subir</button>
+                    </form>
+                </div>
+                <hr>
+                <div id="recCsvListContainer"><p class="text-center text-muted py-3">Cargando...</p></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CSV Preview Modal -->
+<div class="modal fade" id="recCsvPreviewModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content" style="border-radius:var(--sol-radius);">
+            <div class="modal-header" style="background:var(--sol-night); color:#fff;">
+                <h5 class="modal-title"><i class="fas fa-eye me-2"></i>Vista previa del CSV</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <h6 id="recCsvPreviewTitle"></h6>
+                <p class="text-muted" id="recCsvPreviewInfo"></p>
+                <div class="table-responsive" id="recCsvPreviewTable"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create Reminder Modal -->
+<div class="modal fade" id="createReminderModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content" style="border-radius:var(--sol-radius);">
+            <div class="modal-header" style="background:var(--sol-night); color:#fff;">
+                <h5 class="modal-title"><i class="fas fa-bell me-2"></i>Nuevo Recordatorio</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="createReminderForm">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Título</label>
+                            <input type="text" name="titulo" class="form-control" placeholder="Recordatorio de pago" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Nombre del contacto</label>
+                            <input type="text" name="nombre" class="form-control" placeholder="Juan Pérez">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Teléfono WhatsApp *</label>
+                            <input type="text" name="telefono" class="form-control" placeholder="+593999999999" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Fecha y Hora de Envío *</label>
+                            <input type="datetime-local" name="fechaEnvio" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Empresa *</label>
+                            <select name="empresaId" id="recEmpresaSelect" class="form-select" required>
+                                <option value="">Selecciona empresa</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Instancia (número de envío) *</label>
+                            <select name="instanciaId" id="recInstanciaSelect" class="form-select" required>
+                                <option value="">Selecciona instancia</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Fuente de contactos</label>
+                        <div class="btn-group w-100 mb-2" role="group">
+                            <input type="radio" class="btn-check" name="recContactSource" id="recSourceCsv" value="csv" autocomplete="off" checked>
+                            <label class="btn btn-sol-outline btn-sm" for="recSourceCsv"><i class="fas fa-file-csv me-1"></i>CSV</label>
+                            <input type="radio" class="btn-check" name="recContactSource" id="recSourceChatwoot" value="chatwoot" autocomplete="off">
+                            <label class="btn btn-sol-outline btn-sm" for="recSourceChatwoot"><i class="fab fa-whatsapp me-1"></i>Chatwoot Label</label>
+                        </div>
+                    </div>
+                    <!-- CSV source -->
+                    <div id="recCsvSourceDiv">
+                        <div class="mb-3">
+                            <label class="form-label">CSV de Contactos</label>
+                            <select name="csvId" id="recCsvSelect" class="form-select">
+                                <option value="">Seleccionar CSV o escribir manualmente</option>
+                            </select>
+                            <small class="text-muted">Sube CSVs desde "Biblioteca CSV"</small>
+                        </div>
+                        <div id="recCsvPreview" class="mb-3" style="display:none;">
+                            <label class="form-label">Vista previa</label>
+                            <div class="table-responsive" id="recCsvPreviewTable" style="max-height:200px;overflow-y:auto;"></div>
+                        </div>
+                    </div>
+                    <!-- Chatwoot source -->
+                    <div id="recChatwootSourceDiv" style="display:none;">
+                        <div class="mb-3">
+                            <label class="form-label">Label de Chatwoot</label>
+                            <select name="chatwootLabel" id="recChatwootLabelSelect" class="form-select">
+                                <option value="">Cargando labels...</option>
+                            </select>
+                        </div>
+                        <div id="recChatwootPreview" class="mb-3" style="display:none;">
+                            <label class="form-label">Contactos con este label</label>
+                            <div class="table-responsive" id="recChatwootPreviewTable" style="max-height:200px;overflow-y:auto;"></div>
+                            <small class="text-muted" id="recChatwootCount"></small>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Plantilla</label>
+                        <select id="recPlantillaSelect" class="form-select">
+                            <option value="">Escribir mensaje manualmente</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Mensaje</label>
+                        <textarea name="mensaje" class="form-control" rows="4" placeholder="Hola {nombre}, le recordamos que tiene un saldo pendiente de {deuda}."></textarea>
+                        <small class="text-muted">Variables: {nombre}, {telefono}, {empresa}</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-sol"><i class="fas fa-clock me-1"></i>Programar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+var allEmpresas = [];
+
+document.addEventListener('DOMContentLoaded', function() {
+    loadReminders();
+    loadEmpresas();
+    loadRecCsvOptions();
+    loadRecPlantillas();
+    loadRecChatwootLabels();
+    // Set min datetime to now
+    var dtInput = document.querySelector('input[name="fechaEnvio"]');
+    if (dtInput) {
+        var now = new Date();
+        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+        dtInput.min = now.toISOString().slice(0,16);
+    }
+});
+
+function loadEmpresas() {
+    fetch('/dashboard/empresas/api/list').then(function(r){return r.json();}).then(function(data){
+        if(!data.success) return;
+        allEmpresas = data.empresas || [];
+        var sel = document.getElementById('recEmpresaSelect');
+        sel.innerHTML = '<option value="">Selecciona empresa</option>';
+        allEmpresas.forEach(function(e){
+            var opt = document.createElement('option');
+            opt.value = e.id; opt.textContent = e.nombre;
+            sel.appendChild(opt);
+        });
+    }).catch(function(){});
+}
+
+document.getElementById('recEmpresaSelect').addEventListener('change', function(){
+    var empresaId = this.value;
+    var sel = document.getElementById('recInstanciaSelect');
+    sel.innerHTML = '<option value="">Cargando...</option>';
+    if(!empresaId) { sel.innerHTML = '<option value="">Selecciona instancia</option>'; return; }
+    fetch('/dashboard/empresas/api/instancias/' + empresaId).then(function(r){return r.json();}).then(function(data){
+        var insts = data.instancias || [];
+        sel.innerHTML = '<option value="">Selecciona instancia</option>';
+        insts.forEach(function(i){
+            var opt = document.createElement('option');
+            opt.value = i.id; opt.textContent = i.nombre + (i.phoneNumber ? ' (' + i.phoneNumber + ')' : '');
+            sel.appendChild(opt);
+        });
+    }).catch(function(){ sel.innerHTML = '<option value="">Error</option>'; });
+});
+
+function loadReminders() {
+    fetch('/dashboard/recordatorios/api/list').then(function(r){return r.json();}).then(function(data){
+        if(!data.success) throw new Error(data.error);
+        var recs = data.recordatorios || [];
+        document.getElementById('totalPending').textContent = recs.filter(function(r){return r.status==='pending';}).length;
+        document.getElementById('totalSent').textContent = recs.filter(function(r){return r.status==='sent';}).length;
+        document.getElementById('totalFailed').textContent = recs.filter(function(r){return r.status==='failed';}).length;
+        document.getElementById('totalCancelled').textContent = recs.filter(function(r){return r.status==='cancelled';}).length;
+        if(recs.length === 0) {
+            document.getElementById('remindersTable').innerHTML = '<p class="text-center text-muted py-4">No hay recordatorios. Crea uno nuevo!</p>';
+            return;
+        }
+        var sc = {pending:'badge-sol-orange',sent:'badge-sol-green',failed:'badge-sol-red',cancelled:'badge-sol-gray'};
+        var sl = {pending:'Pendiente',sent:'Enviado',failed:'Fallido',cancelled:'Cancelado'};
+        var rows = recs.map(function(r){
+            var fecha = r.fechaEnvio ? new Date(r.fechaEnvio).toLocaleString() : '-';
+            return '<tr>' +
+                '<td><strong>' + (r.titulo||'Sin título') + '</strong><br><small class="text-muted">' + (r.nombre||'') + '</small></td>' +
+                '<td>' + r.telefono + '</td>' +
+                '<td>' + (r.empresaName||'-') + '</td>' +
+                '<td>' + (r.instanciaName||'-') + '</td>' +
+                '<td>' + fecha + '</td>' +
+                '<td><span class="badge-sol ' + (sc[r.status]||'') + '">' + (sl[r.status]||r.status) + '</span></td>' +
+                '<td>' +
+                    (r.status==='pending' ? '<button class="btn btn-sm btn-sol-danger me-1" onclick="cancelReminder(\'' + r.id + '\')"><i class="fas fa-times"></i></button>' : '') +
+                    '<button class="btn btn-sm btn-sol-outline" onclick="deleteReminder(\'' + r.id + '\')"><i class="fas fa-trash"></i></button>' +
+                '</td></tr>';
+        }).join('');
+        document.getElementById('remindersTable').innerHTML = '<div class="table-responsive"><table class="table sol-table align-middle mb-0"><thead><tr><th>Recordatorio</th><th>Teléfono</th><th>Empresa</th><th>Instancia</th><th>Envío</th><th>Estado</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+    }).catch(function(e){
+        document.getElementById('remindersTable').innerHTML = '<div class="alert alert-danger">Error: ' + e.message + '</div>';
+    });
+}
+
+document.getElementById('createReminderForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var fd = new FormData(this); var data = {}; fd.forEach(function(v,k){data[k]=v;});
+    fetch('/dashboard/recordatorios/api/create', {
+        method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(data)
+    }).then(function(r){return r.json();}).then(function(res){
+        if(res.success) {
+            bootstrap.Modal.getInstance(document.getElementById('createReminderModal')).hide();
+            document.getElementById('createReminderForm').reset();
+            loadReminders();
+        } else alert('Error: ' + res.error);
+    }).catch(function(e){ alert('Error: ' + e.message); });
+});
+
+function cancelReminder(id) {
+    if(!confirm('Cancelar recordatorio?')) return;
+    fetch('/dashboard/recordatorios/api/' + id + '/cancel', {method:'POST'})
+    .then(function(r){return r.json();}).then(function(d){if(d.success) loadReminders(); else alert('Error: '+d.error);});
+}
+
+function deleteReminder(id) {
+    if(!confirm('Eliminar recordatorio?')) return;
+    fetch('/dashboard/recordatorios/api/' + id, {method:'DELETE'})
+    .then(function(r){return r.json();}).then(function(d){if(d.success) loadReminders(); else alert('Error: '+d.error);});
+}
+
+// CSV Library functions for reminders
+function loadRecCsvOptions() {
+    fetch('/dashboard/csv/reminder/list').then(function(r){return r.json();}).then(function(data){
+        if(!data.success) return;
+        var sel = document.getElementById('recCsvSelect');
+        sel.innerHTML = '<option value="">Seleccionar CSV o escribir manualmente</option>';
+        (data.csvs || []).forEach(function(c){
+            var opt = document.createElement('option');
+            opt.value = c.id; opt.textContent = c.nombre + ' (' + c.totalRows + ' contactos)';
+            sel.appendChild(opt);
+        });
+    }).catch(function(){});
+}
+
+document.getElementById('recCsvSelect').addEventListener('change', function(){
+    var csvId = this.value;
+    var previewDiv = document.getElementById('recCsvPreview');
+    var previewTable = document.getElementById('recCsvPreviewTable');
+    if(!csvId) { previewDiv.style.display = 'none'; return; }
+    previewDiv.style.display = 'block';
+    previewTable.innerHTML = '<div class="text-center"><div class="spinner-border spinner-border-sm"></div></div>';
+    fetch('/dashboard/csv/reminder/data/' + csvId).then(function(r){return r.json();}).then(function(data){
+        if(!data.success) { previewTable.innerHTML = '<p class="text-danger">Error</p>'; return; }
+        renderRecCsvPreview(data.data, previewTable);
+    }).catch(function(){ previewTable.innerHTML = '<p class="text-danger">Error</p>'; });
+});
+
+function renderRecCsvPreview(rows, container) {
+    if(!rows || rows.length === 0) { container.innerHTML = '<p class="text-muted">Sin datos</p>'; return; }
+    var html = '<table class="table table-sm sol-table mb-0"><thead><tr><th>Nombre</th><th>Teléfono</th><th>Deuda</th><th>Motivo</th></tr></thead><tbody>';
+    rows.forEach(function(r){
+        html += '<tr><td>'+(r.nombre||'-')+'</td><td>'+(r.telefono||'-')+'</td><td>'+(r.deuda||'-')+'</td><td>'+(r.motivo||'-')+'</td></tr>';
+    });
+    html += '</tbody></table>';
+    container.innerHTML = html;
+}
+
+document.getElementById('uploadRecCsvForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var fd = new FormData(this);
+    fetch('/dashboard/csv/reminder/upload', { method: 'POST', body: fd })
+    .then(function(r){return r.json();}).then(function(res){
+        if(res.success) {
+            alert('CSV subido: ' + res.csv.totalRows + ' contactos');
+            document.getElementById('uploadRecCsvForm').reset();
+            loadRecCsvLibrary();
+            loadRecCsvOptions();
+        } else alert('Error: ' + res.error);
+    }).catch(function(e){ alert('Error: ' + e.message); });
+});
+
+function loadRecCsvLibrary() {
+    fetch('/dashboard/csv/reminder/list').then(function(r){return r.json();}).then(function(data){
+        if(!data.success) return;
+        var csvs = data.csvs || [];
+        var container = document.getElementById('recCsvListContainer');
+        if(csvs.length === 0) { container.innerHTML = '<p class="text-center text-muted py-3">No hay CSVs. Sube uno nuevo arriba.</p>'; return; }
+        var html = '<div class="table-responsive"><table class="table sol-table align-middle mb-0"><thead><tr><th>Nombre</th><th>Contactos</th><th>Subido</th><th>Acciones</th></tr></thead><tbody>';
+        csvs.forEach(function(c){
+            html += '<tr><td><strong>'+c.nombre+'</strong></td><td>'+c.totalRows+'</td><td><small>'+new Date(c.createdAt).toLocaleString()+'</small></td>' +
+                '<td><button class="btn btn-sm btn-sol-outline me-1" onclick="previewRecCsv(\''+c.id+'\',\''+c.nombre+'\','+c.totalRows+')"><i class="fas fa-eye"></i></button>' +
+                '<button class="btn btn-sm btn-sol-danger" onclick="deleteRecCsv(\''+c.id+'\')"><i class="fas fa-trash"></i></button></td></tr>';
+        });
+        html += '</tbody></table></div>';
+        container.innerHTML = html;
+    }).catch(function(){});
+}
+
+document.getElementById('csvLibraryModal').addEventListener('show.bs.modal', loadRecCsvLibrary);
+
+function previewRecCsv(id, nombre, total) {
+    fetch('/dashboard/csv/reminder/data/' + id).then(function(r){return r.json();}).then(function(data){
+        if(!data.success) return;
+        document.getElementById('recCsvPreviewTitle').textContent = nombre;
+        document.getElementById('recCsvPreviewInfo').textContent = total + ' contactos';
+        renderRecCsvPreview(data.data, document.getElementById('recCsvPreviewTable'));
+        new bootstrap.Modal(document.getElementById('recCsvPreviewModal')).show();
+    }).catch(function(){});
+}
+
+function deleteRecCsv(id) {
+    if(!confirm('Eliminar CSV?')) return;
+    fetch('/dashboard/csv/reminder/' + id, {method:'DELETE'}).then(function(r){return r.json();}).then(function(d){
+        if(d.success) loadRecCsvLibrary(); else alert('Error: '+d.error);
+    });
+}
+
+// Plantilla selector for reminders
+function loadRecPlantillas() {
+    fetch('/dashboard/plantillas/api/filter?tipo=reminder').then(function(r){return r.json();}).then(function(data){
+        if(!data.success) return;
+        var sel = document.getElementById('recPlantillaSelect');
+        sel.innerHTML = '<option value="">Escribir mensaje manualmente</option>';
+        (data.plantillas || []).forEach(function(p){
+            var opt = document.createElement('option');
+            opt.value = p.id; opt.textContent = p.nombre + (p.empresaName ? ' ('+p.empresaName+')' : '');
+            sel.appendChild(opt);
+        });
+    }).catch(function(){});
+}
+
+document.getElementById('recPlantillaSelect').addEventListener('change', function(){
+    var id = this.value;
+    if(!id) return;
+    fetch('/dashboard/plantillas/api/'+id).then(function(r){return r.json();}).then(function(data){
+        if(data.success && data.plantilla) {
+            document.querySelector('textarea[name="mensaje"]').value = data.plantilla.mensaje;
+        }
+    }).catch(function(){});
+});
+
+// Toggle CSV / Chatwoot source for reminders
+document.querySelectorAll('input[name="recContactSource"]').forEach(function(radio){
+    radio.addEventListener('change', function(){
+        var val = this.value;
+        document.getElementById('recCsvSourceDiv').style.display = val === 'csv' ? 'block' : 'none';
+        document.getElementById('recChatwootSourceDiv').style.display = val === 'chatwoot' ? 'block' : 'none';
+    });
+});
+
+function loadRecChatwootLabels() {
+    fetch('/dashboard/chatwoot/labels').then(function(r){return r.json();}).then(function(data){
+        var sel = document.getElementById('recChatwootLabelSelect');
+        if(!data.success) { sel.innerHTML = '<option value="">Chatwoot no configurado</option>'; return; }
+        var labels = data.labels || [];
+        sel.innerHTML = '<option value="">Selecciona un label</option>';
+        labels.forEach(function(l){
+            var name = typeof l === 'string' ? l : (l.title || l.name || l);
+            var opt = document.createElement('option');
+            opt.value = name; opt.textContent = name;
+            sel.appendChild(opt);
+        });
+    }).catch(function(){
+        document.getElementById('recChatwootLabelSelect').innerHTML = '<option value="">Chatwoot no configurado</option>';
+    });
+}
+
+document.getElementById('recChatwootLabelSelect').addEventListener('change', function(){
+    var label = this.value;
+    var previewDiv = document.getElementById('recChatwootPreview');
+    var previewTable = document.getElementById('recChatwootPreviewTable');
+    var countEl = document.getElementById('recChatwootCount');
+    if(!label) { previewDiv.style.display = 'none'; return; }
+    previewDiv.style.display = 'block';
+    previewTable.innerHTML = '<div class="text-center"><div class="spinner-border spinner-border-sm"></div></div>';
+    fetch('/dashboard/chatwoot/contacts/' + encodeURIComponent(label)).then(function(r){return r.json();}).then(function(data){
+        if(!data.success) { previewTable.innerHTML = '<p class="text-danger">Error: '+data.error+'</p>'; return; }
+        var contacts = data.contacts || [];
+        countEl.textContent = contacts.length + ' contactos encontrados';
+        if(contacts.length === 0) { previewTable.innerHTML = '<p class="text-muted">Sin contactos</p>'; return; }
+        var html = '<table class="table table-sm sol-table mb-0"><thead><tr><th>Nombre</th><th>Teléfono</th></tr></thead><tbody>';
+        contacts.forEach(function(c){ html += '<tr><td>'+(c.nombre||'-')+'</td><td>'+(c.telefono||'-')+'</td></tr>'; });
+        html += '</tbody></table>';
+        previewTable.innerHTML = html;
+    }).catch(function(){ previewTable.innerHTML = '<p class="text-danger">Error</p>'; });
+});
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<%- include('partials/footer') %>
