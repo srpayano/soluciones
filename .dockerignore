@@ -1,8 +1,43 @@
+# Node.js
 node_modules
-data/*.json
+npm-debug.log
+yarn-error.log
+
+# Environment
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Runtime data
+data/*.db
+data/*.db-journal
 uploads/*
 exports/*
-campaigns/*
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Git
 .git
-.env
-*.md
+.gitignore
+
+# Test
+coverage
+
+# SQLite data (development)
+*.db
+*.db-journal
+
+# Logs
+logs
+*.log

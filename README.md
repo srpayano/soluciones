@@ -1,145 +1,103 @@
-# WS-CRM - WhatsApp Campaign CRM (Soluciones Edition)
+# WS-CRM - WhatsApp Campaign CRM
 
-Sistema completo de CRM para campañas de WhatsApp con Evolution API y Chatwoot integration.
+Sistema de gestión de campañas de WhatsApp con Evolution API.
 
-## 🚀 Características
+## Características
 
-- 👥 **Gestión de empresas e instancias** - Multi-tenancy
-- 📊 **CRM completo** - Campañas, recordatorios, plantillas
-- 🤖 **Integración con Evolution API** - Envío masivo de WhatsApp
-- 🏷️ **Sincronización con Chatwoot** - Labels y custom attributes
-- 📁 **Importación CSV** - Variables personalizables
-- ⏰ **Schedulers automáticos** - Campañas y recordatorios programados
-- 👮 **Control de anti-ban** - Prevención de bloqueos
-- 📈 **Estadísticas y métricas** - Dashboard completo
-- 🔐 **Roles de usuario** - Admin, supervisor, agente
-- 💾 **Base de datos SQLite** - Sin servidor externo necesario
+- Gestión de campañas de WhatsApp masivas
+- Integración con Evolution API
+- Base de datos SQLite (sin necesidad de servidor de base de datos)
+- Redis para sesiones y cache
+- Sincronización con Chatwoot
+- Sistema de recordatorios automáticos
+- Panel de administración web
 
-## 📋 Requisitos
+## Requisitos
 
-1. **Evolution API** corriendo (ej: `https://chatwoot-evolution-api.ydzupn.easypanel.host`)
-2. **Chatwoot** (opcional) - Para sincronización de contactos
-3. **Node.js 18+** o **Docker**
+- Node.js 18+
+- Redis (opcional, puede ejecutarse internamente)
+- Evolution API (instancia de WhatsApp)
 
-## 🛠️ Instalación Rápida
+## Instalación
 
-### 1. Clonar repositorio
+1. Clonar el repositorio:
 ```bash
-git clone https://github.com/srpayano/soluciones.git
-cd soluciones
+git clone https://github.com/srpayano/whatsapp-campaing.git
+cd whatsapp-campaing
 ```
 
-### 2. Instalar dependencias
+2. Instalar dependencias:
 ```bash
 npm install
 ```
 
-### 3. Configurar variables de entorno
+3. Configurar variables de entorno:
 ```bash
 cp .env.example .env
-# Editar .env con tus credenciales
+# Editar .env con tus configuraciones
 ```
 
-### 4. Iniciar la aplicación
+4. Iniciar la aplicación:
 ```bash
 npm start
 ```
 
-### 5. Acceder
-- 🌐 URL: `http://localhost:3000`
-- 👤 Usuario: `admin`
-- 🔑 Contraseña: `admin12345*`
+## Variables de entorno
 
-## 🐳 Docker
+Ver `.env.example` para todas las variables disponibles.
 
-### Construir imagen
+### Variables principales:
+- `DB_STORAGE`: Ruta al archivo SQLite (default: `./data/ws-crm.db`)
+- `REDIS_HOST`: Host de Redis (opcional, default: localhost)
+- `REDIS_PORT`: Puerto de Redis (opcional, default: 6379)
+- `EVOLUTION_API_URL`: URL de tu instancia Evolution API
+- `EVOLUTION_API_KEY`: API key de Evolution API
+- `CHATWOOT_URL`: URL de tu instancia Chatwoot
+- `CHATWOOT_ACCESS_TOKEN`: Token de acceso de Chatwoot
+- `CHATWOOT_ACCOUNT_ID`: ID de cuenta de Chatwoot
+
+## Docker
+
+### Construir y ejecutar:
 ```bash
-docker build -t ws-crm-soluciones .
+docker-compose up -d
 ```
 
-### Ejecutar contenedor
+### Variables de entorno para Docker:
+Las mismas variables que para desarrollo, pero asegúrate de configurar:
+- `DB_STORAGE=/app/data/ws-crm.db` (para persistencia)
+- Volúmenes montados para `/app/data`, `/app/uploads`, `/app/exports`
+
+## Estructura de la base de datos
+
+La aplicación usa SQLite con las siguientes tablas principales:
+- `users`: Usuarios del sistema (admin, supervisor, agent)
+- `empresas`: Empresas/clientes
+- `instancias`: Instancias de Evolution API
+- `campaigns`: Campañas de WhatsApp
+- `recordatorios`: Recordatorios programados
+- `plantillas`: Plantillas de mensajes
+- `csv_libraries`: Librerías CSV con variables
+- `audit_logs`: Registro de auditoría
+- `system_config`: Configuración del sistema
+
+## Migración de datos
+
+Si tienes datos en archivos JSON de versiones anteriores, se migrarán automáticamente a SQLite al primer inicio.
+
+## Desarrollo
+
 ```bash
-docker run -d \
-  --name ws-crm-soluciones \
-  -p 3000:3000 \
-  --env-file .env \
-  -v ws-crm-soluciones-data:/app/data \
-  --restart unless-stopped \
-  ws-crm-soluciones
+# Modo desarrollo
+npm run dev
+
+# Sincronizar base de datos
+npm run db:sync
+
+# Reiniciar base de datos (borra todos los datos)
+DB_FORCE_SYNC=true npm run db:sync
 ```
 
-## 🏗️ Arquitectura
-
-### Base de datos
-- **SQLite** - Base de datos embebida
-- **Migración automática** - De JSON a SQLite
-- **Backup automático** - Archivos JSON como respaldo
-
-### Módulos principales
-1. **Autenticación** - JWT + sesiones
-2. **Empresas** - Multi-tenancy
-3. **Instancias** - Configuración por empresa
-4. **Plantillas** - Mensajes personalizables
-5. **Campañas** - Envíos masivos programados
-6. **Recordatorios** - Mensajes individuales
-7. **Chatwoot Sync** - Sincronización automática
-8. **Dashboard** - Métricas y estadísticas
-
-## 🔧 Configuración
-
-### Variables de entorno (.env)
-```env
-PORT=3000
-SESSION_SECRET=tu_secreto_aqui
-NODE_ENV=production
-
-# Chatwoot (opcional)
-CHATWOOT_URL=https://tudominio.chatwoot.com
-CHATWOOT_API_TOKEN=tu_token
-CHATWOOT_ACCOUNT_ID=1
-
-# Evolution API
-EVOLUTION_API_URL=https://chatwoot-evolution-api.ydzupn.easypanel.host
-EVOLUTION_API_KEY=tu_api_key
-```
-
-### Primer acceso
-1. Accede a `http://localhost:3000/login`
-2. Usa las credenciales por defecto: `admin` / `admin12345*`
-3. Cambia la contraseña inmediatamente
-4. Configura tu primera empresa e instancia
-5. Conecta con Evolution API
-
-## 📁 Estructura del proyecto
-
-```
-soluciones/
-├── config/          # Configuración de base de datos
-├── models/          # Modelos de datos (SQLite)
-├── routes/          # Rutas de la API
-├── views/           # Templates EJS
-├── public/          # Assets estáticos
-├── middleware/      # Middleware de autenticación
-├── utils/           # Utilidades
-├── data/            # Base de datos SQLite y backups
-└── uploads/         # Archivos subidos
-```
-
-## 🔄 Flujo de trabajo
-
-1. **Crear empresa** → Configurar información básica
-2. **Agregar instancia** → Conectar con Evolution API
-3. **Crear plantillas** → Mensajes con variables `{nombre}`, `{deuda}`, `{motivo}`
-4. **Importar contactos** → CSV o sincronizar con Chatwoot
-5. **Crear campaña** → Programar envío masivo
-6. **Monitorear** → Dashboard en tiempo real
-
-## 📞 Soporte
-
-- **Repositorio**: https://github.com/srpayano/soluciones
-- **Documentación**: En desarrollo
-- **Issues**: https://github.com/srpayano/soluciones/issues
-
-## 📄 Licencia
+## Licencia
 
 MIT
