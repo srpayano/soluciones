@@ -1,4 +1,5 @@
 ﻿const express = require('express');
+const { authLimiter } = require('../middleware/rateLimiter');
 const router = express.Router();
 const multer = require('multer');
 const { authenticateToken } = require('../middleware/auth');
@@ -8,6 +9,7 @@ const Empresa = require('../models/Empresa');
 const Instancia = require('../models/Instancia');
 
 router.use(authenticateToken);
+router.use(authLimiter); // Rate limit para rutas autenticadas
 
 // Configuración Multer
 const upload = multer({ dest: 'uploads/' });

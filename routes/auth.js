@@ -1,4 +1,5 @@
 ﻿const express = require('express');
+const { loginLimiter } = require('../middleware/rateLimiter');
 const router = express.Router();
 const User = require('../models/User');
 const { generateToken } = require('../middleware/auth');
@@ -18,7 +19,7 @@ router.get('/login', (req, res) => {
 });
 
 // Login POST
-router.post('/login', async (req, res) => {
+router.post('/login', loginLimiter, async (req, res) => {
   try {
     const { username, password } = req.body;
     

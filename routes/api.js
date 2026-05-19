@@ -1,10 +1,12 @@
 ﻿const express = require('express');
+const { apiLimiter } = require('../middleware/rateLimiter');
 const router = express.Router();
 const { authenticateToken } = require('../middleware/auth');
 const SystemConfig = require('../models/SystemConfig');
 const AuditLog = require('../models/AuditLog');
 
 router.use(authenticateToken);
+router.use(apiLimiter); // Rate limit para API
 var requireRole = require('../middleware/auth').requireRole;
 var antiBanService = require('../src/services/antiBanService');
 var globalBotService = require('../src/services/globalBotService');

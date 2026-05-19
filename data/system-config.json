@@ -81,8 +81,40 @@
       "max": 5
     },
     "rateLimitApi": {
+    "rateLimitPublic": {
       "windowMs": 60000,
       "max": 100
+    },
+    "rateLimitAuth": {
+      "windowMs": 60000,
+      "max": 300
+    },
+      "windowMs": 60000,
+    "rateLimitPublic": {
+      "windowMs": 60000,
+      "max": 100
+    },
+    "rateLimitAuth": {
+      "windowMs": 60000,
+      "max": 300
+    },
+      "max": 100
+    "rateLimitPublic": {
+      "windowMs": 60000,
+      "max": 100
+    },
+    "rateLimitAuth": {
+      "windowMs": 60000,
+      "max": 300
+    },
+    },
+    "rateLimitPublic": {
+      "windowMs": 60000,
+      "max": 100
+    },
+    "rateLimitAuth": {
+      "windowMs": 60000,
+      "max": 300
     },
     "sessionTimeout": 3600000,
     "maxUploadSize": "10mb",

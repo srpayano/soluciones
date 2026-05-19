@@ -25,12 +25,16 @@ const io = new Server(server);
 const PORT = process.env.PORT || 3000;
 
 // Security middleware
-app.set('trust proxy', true);
+app.set('trust proxy', 'loopback'); // Solo confiar en proxies específicos (usar 'loopback' para desarrollo, ajustar para producción)
 app.use(helmet({ contentSecurityPolicy: false }));
 app.use(securityHeaders);
 app.use(sanitizeInput);
 app.use(cors({ origin: process.env.CORS_ORIGIN || '*', credentials: true }));
-app.use(rateLimit({ windowMs: 15 * 60 * 1000, max: 100, standardHeaders: true, legacyHeaders: false }));
+// Rate limits específicos por tipo de ruta
+const { loginLimiter, apiLimiter, publicLimiter, authLimiter } = require('./middleware/rateLimiter');
+
+// Rate limit global más permisivo para rutas públicas
+app.use(publicLimiter);
 
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));

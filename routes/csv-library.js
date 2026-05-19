@@ -1,10 +1,12 @@
 const express = require('express');
+const { authLimiter } = require('../middleware/rateLimiter');
 const router = express.Router();
 const multer = require('multer');
 const { authenticateToken } = require('../middleware/auth');
 const CsvLibrary = require('../models/CsvLibrary');
 
 router.use(authenticateToken);
+router.use(authLimiter); // Rate limit para rutas autenticadas
 const upload = multer({ dest: 'uploads/' });
 
 // List CSVs by type

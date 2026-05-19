@@ -1,9 +1,11 @@
 const express = require('express');
+const { authLimiter } = require('../middleware/rateLimiter');
 const router = express.Router();
 const { authenticateToken } = require('../middleware/auth');
 const ChatwootIntegration = require('../models/ChatwootIntegration');
 
 router.use(authenticateToken);
+router.use(authLimiter); // Rate limit para rutas autenticadas
 
 // Get config
 router.get('/config', async (req, res) => {

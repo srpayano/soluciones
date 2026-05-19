@@ -10,7 +10,7 @@ class SystemConfig {
         globalBot: { type: DT.JSON, defaultValue: { enabled: true, greeting: 'Hola, ¿en qué puedo ayudarle?', fallbackMessage: 'Un agente le atenderá pronto.' } },
         campaigns: { type: DT.JSON, defaultValue: { localization: { enabled: true }, reminders: { enabled: true } } },
         antiBan: { type: DT.JSON, defaultValue: { enabled: true, limits: { maxMessagesPerHour: 40, maxMessagesPerDay: 200, maxMessagesPerNumber: 3, minIntervalSeconds: 45, maxIntervalSeconds: 120 } } },
-        security: { type: DT.JSON, defaultValue: { rateLimitLogin: { windowMs: 900000, max: 5 }, rateLimitApi: { windowMs: 60000, max: 100 } } },
+        security: { type: DT.JSON, defaultValue: { rateLimitLogin: { windowMs: 900000, max: 10 }, rateLimitApi: { windowMs: 60000, max: 200 }, rateLimitPublic: { windowMs: 60000, max: 100 }, rateLimitAuth: { windowMs: 60000, max: 300 } } },
         templates: { type: DT.JSON, defaultValue: {} },
         updatedAt: { type: DT.DATE }
       }, { tableName: 'system_configs', timestamps: false });
@@ -35,7 +35,7 @@ class SystemConfig {
         globalBot: { enabled: true },
         campaigns: {},
         antiBan: { enabled: false },
-        security: {}
+        security: { rateLimitLogin: { windowMs: 900000, max: 10 }, rateLimitApi: { windowMs: 60000, max: 200 }, rateLimitPublic: { windowMs: 60000, max: 100 }, rateLimitAuth: { windowMs: 60000, max: 300 } }
       });
     }
   }

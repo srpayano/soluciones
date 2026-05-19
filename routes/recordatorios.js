@@ -1,4 +1,5 @@
 const express = require('express');
+const { authLimiter } = require('../middleware/rateLimiter');
 const router = express.Router();
 const { authenticateToken } = require('../middleware/auth');
 const Recordatorio = require('../models/Recordatorio');
@@ -6,6 +7,7 @@ const Empresa = require('../models/Empresa');
 const Instancia = require('../models/Instancia');
 
 router.use(authenticateToken);
+router.use(authLimiter); // Rate limit para rutas autenticadas
 
 // LIST
 router.get('/', async (req, res) => {

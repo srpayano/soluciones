@@ -1,4 +1,5 @@
 ﻿const express = require('express');
+const { apiLimiter } = require('../middleware/rateLimiter');
 const router = express.Router();
 const User = require('../models/User');
 const AuditLog = require('../models/AuditLog');

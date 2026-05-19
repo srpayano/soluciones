@@ -1,9 +1,11 @@
 ﻿const express = require('express');
+const { authLimiter } = require('../middleware/rateLimiter');
 const router = express.Router();
 const { authenticateToken } = require('../middleware/auth');
 const AuditLog = require('../models/AuditLog');
 
 router.use(authenticateToken);
+router.use(authLimiter); // Rate limit para rutas autenticadas
 
 router.get('/', async (req, res) => {
   try {
